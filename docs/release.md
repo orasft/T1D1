@@ -1,6 +1,6 @@
 # Выпуск T1D1
 
-**Actions пока не активирован.** GitHub отклонил создание файла в .github/workflows без полномочия workflow. [Проверенный шаблон](../ci/release.yml) хранится в master. После выдачи полномочия переместите его через `mkdir -p .github/workflows && git mv ci/release.yml .github/workflows/release.yml`, обновите ссылки и статус, запустите проверки и отправьте обычный коммит в master. Проверьте регистрацию в Actions и отсутствие запусков по SHA коммита. До этого теги выпуск не создают.
+**Actions активирован.** Workflow находится в [.github/workflows/release.yml](../.github/workflows/release.yml). Сборка запускается только при push нового тега. Обычный push в master CI не запускает.
 
 ## Что собирается
 
