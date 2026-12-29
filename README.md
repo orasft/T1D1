@@ -118,6 +118,8 @@ Virtual A/B описывает схему разделов и механизм �
 
 Нужны Linux, Python 3.11+, LZ4 и Android `mkbootimg`. Проверенные версии — `mkbootimg` 34.0.5 и LZ4 1.10.0. Команды выполняются из корня репозитория и работают с локальными файлами.
 
+Для извлечения образов разделов из `payload.bin` полного OTA-обновления используйте [vm03/payload_dumper](https://github.com/vm03/payload_dumper). В каталоге утилиты установите зависимости из `requirements.txt` в отдельное окружение Python и поместите туда `payload.bin`. Команда `python3 payload_dumper.py payload.bin --out images` сохранит образы в `images/`. Для сборки из заводского PAC этот шаг не нужен.
+
 Если `stock/vendor_boot.img` ещё не извлечён, подготовьте подлинный `stock/Firmware.pac` для **T1D1 V1.04**. Для этого этапа также нужен C-компилятор.
 
 ```sh
