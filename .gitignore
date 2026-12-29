@@ -57,6 +57,9 @@ __pycache__/
 !/docs/diagnostics.md
 !/docs/working.sha256
 !/docs/next-chat.md
+!/docs/context.md
+!/docs/decisions.md
+!/docs/history.md
 !/docs/audit.md
 !/tests/test_build.py
 !/tools/collect.sh
