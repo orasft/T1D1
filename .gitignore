@@ -80,6 +80,13 @@ __pycache__/
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/release.yml
+!/.devcontainer/
+/.devcontainer/*
+!/.devcontainer/Dockerfile
+!/.devcontainer/devcontainer.json
+!/.devcontainer/post-create.sh
+!/.devcontainer/build-image.sh
+!/.devcontainer/README.md
 !/tests/workflow.py
 !/ci/
 /ci/*
