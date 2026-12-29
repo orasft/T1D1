@@ -1,0 +1,116 @@
+name: T1D1 release
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event.created && !github.event.deleted && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check release commit and free space
+        run: |
+          git merge-base --is-ancestor HEAD origin/master
+          test "$(df --output=avail -B1 . | tail -1)" -ge 3221225472 || { echo "Need 3 GiB free"; exit 1; }
+          test ! -e stock/vendor_boot.img
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.4'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .deps/cache
+          key: t1d1-linux-amd64-${{ hashFiles('tools/deps.sh') }}
+      - name: Prepare pinned dependencies
+        run: bash tools/deps.sh
+      - name: Test release tools
+        run: python3 -m unittest discover -s tests
+      - name: Obtain optional original from owner
+        env:
+          SOURCE_URL: ${{ secrets.T1D1_VENDOR_BOOT_URL }}
+        run: |
+          if [[ -z "$SOURCE_URL" ]]; then
+            echo "Source patch only. No private image supplied."
+            exit 0
+          fi
+          umask 077
+          curl -q --proto '=https' --fail --silent --max-time 180 --max-filesize 104857600 \
+            -o stock/vendor_boot.img -- "$SOURCE_URL" || { echo "Private input download failed"; exit 1; }
+          grep '  stock/vendor_boot.img$' docs/working.sha256 | sha256sum -c -
+      - name: Build and verify public files
+        run: |
+          export PATH="$PWD/.deps/root/usr/bin:$PATH"
+          export LD_LIBRARY_PATH="$PWD/.deps/root/usr/lib/x86_64-linux-gnu"
+          if [[ -f stock/vendor_boot.img ]]; then
+            python3 tools/release.py verified
+            sha256sum -c vendor2/check.sha256
+          else
+            python3 tools/release.py source
+          fi
+          cd dist
+          sha256sum -c SHA256SUMS
+          mkdir unpacked
+          tar xf T1D1-patch.tar -C unpacked
+          cd unpacked
+          python3 -m unittest discover -s tests
+          python3 tools/release.py source
+          cmp dist/T1D1-patch.tar ../T1D1-patch.tar
+      - name: Generate changelog from release history
+        run: |
+          previous=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          range=HEAD
+          if [[ -n "$previous" ]]; then range="refs/tags/$previous..HEAD"; fi
+          git log --format='- %h %s' --max-count=100 "$range" > dist/CHANGELOG.md
+          test -s dist/CHANGELOG.md
+          cd dist
+          sha256sum CHANGELOG.md INSTALL.md T1D1-patch.tar manifest.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-files
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            dist/T1D1-patch.tar
+            dist/manifest.json
+            dist/SHA256SUMS
+            dist/INSTALL.md
+            dist/CHANGELOG.md
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: public-files
+      - name: Verify files and publish with changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum CHANGELOG.md INSTALL.md T1D1-patch.tar manifest.json | cmp - SHA256SUMS
+          mode=$(jq -er '.mode | select(. == "source" or . == "verified")' manifest.json)
+          if [[ "$mode" == verified ]]; then
+            echo 'vendor_boot пересобран и проверен по SHA-256.' > notes.md
+          else
+            echo 'Выпущен исходный патч. Заводской образ для проверки в CI не предоставлен.' > notes.md
+          fi
+          echo 'Инструкция установки и восстановления находится в INSTALL.md.' >> notes.md
+          printf '\n## Изменения\n\n' >> notes.md
+          cat CHANGELOG.md >> notes.md
+          remote=$(git ls-remote "https://github.com/$GH_REPO.git" "$GITHUB_REF" "$GITHUB_REF^{}" | tail -1 | cut -f1)
+          test "$remote" = "$GITHUB_SHA" || { echo "Tag changed"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md \
+            CHANGELOG.md INSTALL.md T1D1-patch.tar manifest.json SHA256SUMS

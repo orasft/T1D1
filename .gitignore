@@ -75,3 +75,12 @@ __pycache__/
 !/docs/assets/badge-architecture.svg
 !/docs/assets/badge-status.svg
 !/docs/assets/badge-build.svg
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/release.yml
+!/tests/workflow.py
+!/ci/
+/ci/*
+!/ci/release.yml
