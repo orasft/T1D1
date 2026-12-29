@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="358" viewBox="0 0 460 358" role="img" aria-labelledby="title desc">
+  <title id="title">Последовательность загрузки рабочего слота A</title>
+  <desc id="desc">Загрузчик запускает заводское ядро из boot_a. Первый этап init читает fstab из vendor_boot_a, подготавливает пути к vbmeta и монтирует system и аппаратные разделы. Затем запускается Android 14 с SELinux Enforcing.</desc>
+  <style>
+    .bg { fill: #eef7f7; stroke: #b7d5d6 }
+    .card { fill: #fff; stroke: #b7d5d6 }
+    .init { fill: #d3efed; stroke: #8ebebd }
+    .title { fill: #075d61; font: 700 20px system-ui, sans-serif }
+    .text { fill: #172f34; font: 600 16px system-ui, sans-serif }
+    .note { fill: #3e5b61; font: 14px system-ui, sans-serif }
+    .arrow { fill: none; stroke: #167c80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #102629; stroke: #416065 }
+      .card { fill: #182f33; stroke: #416065 }
+      .init { fill: #18434a; stroke: #4a787b }
+      .title { fill: #80dfd8 }
+      .text { fill: #e7f4f4 }
+      .note { fill: #b8d2d3 }
+      .arrow { stroke: #80dfd8 }
+    }
+  </style>
+  <rect x="1" y="1" width="458" height="356" rx="16" class="bg"/>
+  <text x="20" y="31" class="title">Загрузка · слот A</text>
+  <g class="arrow">
+    <path d="M230 104v14m-5-5 5 5 5-5"/>
+    <path d="M230 183v14m-5-5 5 5 5-5"/>
+    <path d="M230 262v14m-5-5 5 5 5-5"/>
+  </g>
+  <rect x="20" y="45" width="420" height="57" rx="9" class="card"/>
+  <text x="34" y="68" class="text">Загрузчик → ядро</text>
+  <text x="34" y="89" class="note">Слот A · заводской boot_a</text>
+  <rect x="20" y="124" width="420" height="57" rx="9" class="init"/>
+  <text x="34" y="147" class="text">Первый этап init</text>
+  <text x="34" y="168" class="note">fstab из vendor_boot_a · пути к vbmeta</text>
+  <rect x="20" y="203" width="420" height="57" rx="9" class="card"/>
+  <text x="34" y="226" class="text">Раннее монтирование</text>
+  <text x="34" y="247" class="note">system (GSI) · vendor, odm, vendor_dlkm (AVB)</text>
+  <rect x="20" y="282" width="420" height="57" rx="9" class="card"/>
+  <text x="34" y="305" class="text">Android 14 → Quickstep</text>
+  <text x="34" y="326" class="note">SELinux Enforcing · sys.boot_completed=1</text>
+</svg>

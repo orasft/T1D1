@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="358" viewBox="0 0 460 358" role="img" aria-labelledby="title desc">
+  <title id="title">Разделы Teclast T40 Air в рабочей конфигурации</title>
+  <desc id="desc">Вне super находятся boot_a, vendor_boot_a и vbmeta. В super находятся system_a с GSI и заводские vendor_a, odm_a и vendor_dlkm_a. product_a имеет нулевой размер, system_ext_a не монтируется.</desc>
+  <style>
+    .bg { fill: #eef7f7; stroke: #b7d5d6 }
+    .card { fill: #fff; stroke: #b7d5d6 }
+    .gsi { fill: #d3efed; stroke: #8ebebd }
+    .text { fill: #172f34; font: 16px system-ui, sans-serif }
+    .title { fill: #075d61; font: 700 20px system-ui, sans-serif }
+    .note { fill: #3e5b61; font: 14px system-ui, sans-serif }
+    .code { font: 16px monospace }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #102629; stroke: #416065 }
+      .card { fill: #182f33; stroke: #416065 }
+      .gsi { fill: #18434a; stroke: #4a787b }
+      .text { fill: #e7f4f4 }
+      .title { fill: #80dfd8 }
+      .note { fill: #b8d2d3 }
+    }
+  </style>
+  <rect x="1" y="1" width="458" height="356" rx="16" class="bg"/>
+  <text x="20" y="31" class="title">Разделы · слот A</text>
+  <rect x="20" y="45" width="420" height="86" rx="9" class="card"/>
+  <text x="34" y="69" class="text">Отдельные физические разделы</text>
+  <text x="34" y="94" class="text code">boot_a · vendor_boot_a</text>
+  <text x="34" y="116" class="note">Заводские разделы vbmeta</text>
+  <rect x="20" y="144" width="420" height="194" rx="9" class="card"/>
+  <text x="34" y="169" class="text"><tspan class="code">super</tspan> · динамические разделы</text>
+  <rect x="34" y="182" width="392" height="53" rx="7" class="gsi"/>
+  <text x="46" y="204" class="text code">system_a · LineageOS 21 GSI</text>
+  <text x="46" y="225" class="note">Содержит собственные product и system_ext</text>
+  <text x="34" y="259" class="text code">vendor_a · odm_a · vendor_dlkm_a</text>
+  <text x="34" y="279" class="note">Заводские образы из V1.04</text>
+  <text x="34" y="302" class="note"><tspan class="code">product_a</tspan> · 0 байт</text>
+  <text x="34" y="323" class="note"><tspan class="code">system_ext_a</tspan> · сохранён без монтирования</text>
+</svg>
