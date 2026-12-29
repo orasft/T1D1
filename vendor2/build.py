@@ -49,6 +49,9 @@ def digest(path):
 
 
 def build():
+    require(SOURCE.stat().st_size == 104857600, "expected 100 MiB vendor_boot")
+    with SOURCE.open("rb") as stream:
+        require(stream.read(12) == b"VNDRBOOT\x04\0\0\0", "expected vendor boot v4")
     expected = (ROOT / "vendor2/check.sha256").read_text().split()[0]
     require(digest(SOURCE) == "09e48b5293f8ac43ba9593d1d9e4e6c4d8566dd5c11057631998112d1d194d89",
             "expected T1D1 V1.04 vendor_boot")
@@ -73,6 +76,7 @@ def build():
         new_entries = t1d1img.cpio_read(rebuilt)
         changed = [a[2] for a, b in zip(entries, new_entries, strict=True) if a != b]
         require(changed == [FSTAB] and rebuilt == (work / "new.cpio").read_bytes(), "unexpected cpio changes")
+        require(candidate.stat().st_size == 104857600, "incorrect vendor_boot size")
         require(digest(candidate) == expected, "unexpected final SHA-256")
         if not DEST.exists():
             candidate.rename(DEST)
