@@ -85,3 +85,4 @@ __pycache__/
 /ci/*
 !/ci/release.yml
 !/docs/release.md
+!/docs/packages.md
