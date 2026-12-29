@@ -8,36 +8,47 @@
 [tablet.mk](https://github.com/LineageOS/android_vendor_lineage/blob/lineage-21.0/config/tablet.mk),
 [telephony.mk](https://github.com/LineageOS/android_vendor_lineage/blob/lineage-21.0/config/telephony.mk).
 
-## Приложения и системные компоненты
+## Что есть в образах от 20.12.2026
 
-| Пакет | Источник конфига | Статус на T1D1 | Примечание |
-|-------|-----------------|----------------|------------|
-| ExactCalculator | common.mk | ⬜ Не проверено | Калькулятор |
-| Jelly | common.mk | ⬜ Не проверено | Браузер |
-| LineageParts | common.mk | ⬜ Не проверено | Настройки LineageOS |
-| LineageSetupWizard | common.mk | ⬜ Не проверено | Мастер настройки |
-| LineageSettingsProvider | common.mk | ⬜ Не проверено | Провайдер настроек |
-| Updater | common.mk | ⬜ Не проверено | Обновления LineageOS |
-| SimpleDeviceConfig | common.mk | ⬜ Не проверено | Конфигурация устройства |
-| SimpleSettingsConfig | common.mk | ⬜ Не проверено | Конфигурация настроек |
-| Backgrounds | common_mobile.mk | ⬜ Не проверено | Обои |
-| Glimpse | common_mobile.mk | ⬜ Не проверено | Галерея |
-| LatinIME | common_mobile.mk | ⬜ Не проверено | Клавиатура |
-| TrebuchetQuickStep | common_mobile.mk | ✅ Подтверждено | Лаунчер (работает) |
-| TrebuchetOverlay | common_mobile.mk | ⬜ Не проверено | Оверлей лаунчера |
-| QuickAccessWallet | common_mobile.mk | ⬜ Не проверено | Quick Access Wallet |
-| LineageBlackTheme | common_mobile.mk | ⬜ Не проверено | Тёмная тема |
-| ThemePicker | common_mobile.mk | ⬜ Не проверено | Выбор темы |
-| ThemesStub | common_mobile.mk | ⬜ Не проверено | Заглушка тем |
-| Eleven | common_mobile_full.mk | ⬜ Не проверено | Музыкальный плеер |
-| Etar | common_mobile_full.mk | ⬜ Не проверено | Календарь |
-| Profiles | common_mobile_full.mk | ⬜ Не проверено | Профили |
-| Recorder | common_mobile_full.mk | ⬜ Не проверено | Диктофон |
-| Seedvault | common_mobile_full.mk | ⬜ Не проверено | Резервное копирование |
-| Aperture | common_mobile_full.mk | ⬜ Не проверено | Камера (если включена) |
-| AudioFX | common_mobile_full.mk | ⬜ Не проверено | Эквалайзер (если не исключён) |
-| messaging | telephony.mk | ⬜ Не проверено | SMS/MMS |
-| Stk | telephony.mk | ⬜ Не проверено | SIM Toolkit |
+В шести каталогах приложений найдено 104 APK в Vanilla (`arm64_bvN`) и 120 в Google (`arm64_bgN-signed`). Все идентификаторы из Vanilla есть и в Google. Сравнение относится к готовым образам Andy Yan. На T1D1 загружался только второй профиль. Запуск отмечен по журналу первоначальной настройки и [проверке рабочего стола](diagnostics.md).
+
+| Ожидаемый компонент | Идентификатор приложения | bvN | bgN | Запуск на T1D1 и отличия |
+|---|---|---|---|---|
+| LineageSetupWizard | `org.lineageos.setupwizard` | Да | Да | В журнале есть этапы вплоть до FinishActivity |
+| Google SetupWizard | `com.google.android.setupwizard` | Нет | Да | Экран мастера показан. Дополнение профиля Google |
+| TrebuchetQuickStep | `com.android.launcher3` | Да | Да | Открыт рабочий стол |
+| LatinIME | `com.android.inputmethod.latin` | Да | Да | Ввод не проверен |
+| Jelly | `org.lineageos.jelly` | Да | Да | Не проверен |
+| Glimpse | `org.lineageos.glimpse` | Да | Да | Не проверен |
+| Etar | `org.lineageos.etar` | Да | Да | Не проверен |
+| Eleven | `org.lineageos.eleven` | Да | Да | Не проверен |
+| Recorder | `org.lineageos.recorder` | Да | Да | Не проверен |
+| ExactCalculator | `com.android.calculator2` | Да | Да | Не проверен |
+| Seedvault | `com.stevesoltys.seedvault` | Да | Да | Восстановление не проверено |
+| Aperture | `org.lineageos.aperture` | Да | Да | Съёмка не проверена |
+| AudioFX | `org.lineageos.audiofx` | Да | Да | Эффекты не проверены |
+| Телефон | `com.android.dialer` | Да | Да | Не проверен |
+| Контакты | `com.android.contacts` | Да | Да | Не проверен |
+| SMS | `com.android.messaging` | Да | Да | Не проверен |
+| Updater | `org.lineageos.updater` | Нет | Нет | Ожидается по common.mk. Причина исключения из GSI неизвестна. [Ограничения OTA](diagnostics.md#ota) |
+
+`common_full_tablet.mk` наследует `common_mobile_full.mk`, `tablet.mk` и `telephony.mk`. Через `common_mobile.mk` подключается `common.mk`. Это ориентир для сравнения. Фактические параметры сборки GSI могут отличаться.
+
+В обоих образах также найдены APK LineageParts, LineageSettingsProvider, SimpleDeviceConfig, Backgrounds, QuickAccessWallet, ThemePicker, ThemesStub, Profiles и Stk. Отдельный APK SimpleSettingsConfig не обнаружен. Overlay и системные утилиты ниже перечислены по конфигурации, их наличие отдельно не проверялось.
+
+### Как повторить сверку
+
+Для распакованных ext4 нужны Python 3.11+, debugfs и aapt. [Скрипт](../tools/gsi_inventory.py) сверяет SHA-256, читает app и priv-app в system, product и system_ext и извлекает из манифестов имена пакетов, действий и категорий. APEX, overlay и пользовательские установки в выборку не входят.
+
+```bash
+umask 077
+gzip -dc lineage-21.0-20261220-UNOFFICIAL-arm64_bvN.img.gz > vanilla.img
+python3 tools/gsi_inventory.py vanilla.img > vanilla.tsv
+python3 tools/gsi_inventory.py google/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img > google.tsv
+diff -u vanilla.tsv google.tsv
+```
+
+Trebuchet объявляет HOME, Jelly — VIEW и BROWSABLE, Dialer — DIAL, messaging — SENDTO. Манифесты показывают кандидатов. Выбор Android зависит от пользователя и завершения настройки. На подтверждённом T1D1 проверить роли HOME, BROWSER, DIALER и SMS для пользователя 0 и значение default_input_method. Отдельно проверить запуск приложений без звонков, отправки сообщений и входа в аккаунт.
 
 ## Системные утилиты
 
@@ -92,17 +103,10 @@
 - messaging — приложение обмена сообщениями
 - Stk — SIM Toolkit
 - ro.config.ringtone=Orion.ogg — стандартный рингтон
-- net.tethering.noprovisioning=true — tethering безProvisionings
+- net.tethering.noprovisioning=true — tethering без проверки оператором
 - ro.com.android.mobiledata=false — мобильные данные отключены по умолчанию
 
 ## Планшетные особенности (tablet.mk)
 
 - persist.settings.large_screen_opt.enabled=true — оптимизация для больших экранов
 - android.software.freeform_window_management.xml — freeform оконный менеджмент
-
-## Следующие шаги
-
-- [ ] Сверить с фактическим содержимым GSI arm64_bgN-signed
-- [ ] Проверить запуск каждого приложения на T1D1
-- [ ] Зафиксировать причины отличий для отсутствующих пакетов
-- [ ] Проверить условные пакеты в зависимости от аппаратной конфигурации

@@ -77,7 +77,7 @@ Play Маркет открывается до экрана входа. Прис�
 | Аппаратный ramdisk | `vendor_boot_a` из V1.04 с исправленным first-stage fstab. |
 | HAL, библиотеки и модули | Заводские `vendor_a`, `odm_a`, `vendor_dlkm_a` с сохранённой проверкой AVB. |
 
-Virtual A/B описывает схему разделов и механизм обновления Android. Установка OTA для этого порта не проверялась. [Документация AOSP о Virtual A/B](https://source.android.com/docs/core/ota/virtual_ab)
+Virtual A/B описывает схему разделов и механизм обновления Android. В [обоих проверенных образах](docs/packages.md) отсутствует APK LineageOS Updater. [Системная установка OTA недоступна](docs/diagnostics.md#ota). [Документация AOSP о Virtual A/B](https://source.android.com/docs/core/ota/virtual_ab)
 
 <a name="boot"></a>
 ## Разделы и процесс загрузки

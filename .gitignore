@@ -86,3 +86,4 @@ __pycache__/
 !/ci/release.yml
 !/docs/release.md
 !/docs/packages.md
+!/tools/gsi_inventory.py
