@@ -14,8 +14,6 @@
 !/verify_gsi.py
 !/manifest.sha256
 /docs/*
-!/docs/*.md
-!/docs/*.sha256
 /stock/*
 !/stock/crc16.c
 !/stock/pactool.py
@@ -46,10 +44,7 @@
 /review/diag25/*
 !/review/diag25/logs.py
 /tools/*
-!/tools/*.py
-!/tools/*.sh
 /tests/*
-!/tests/*.py
 *.log
 *.private
 *.pyc
@@ -59,3 +54,9 @@ __pycache__/
 !/review/stock-stage2.py
 !/review/parts.py
 !/review/catch-factory.sh
+!/docs/diagnostics.md
+!/docs/working.sha256
+!/docs/next-chat.md
+!/docs/audit.md
+!/tests/test_build.py
+!/tools/collect.sh
