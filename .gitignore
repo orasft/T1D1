@@ -97,4 +97,5 @@ __pycache__/
 !/ci/release.yml
 !/docs/release.md
 !/docs/packages.md
+!/docs/ota.md
 !/tools/gsi_inventory.py

@@ -30,7 +30,9 @@
 | Телефон | `com.android.dialer` | Да | Да | Не проверен |
 | Контакты | `com.android.contacts` | Да | Да | Не проверен |
 | SMS | `com.android.messaging` | Да | Да | Не проверен |
-| Updater | `org.lineageos.updater` | Нет | Нет | Ожидается по common.mk. Причина исключения из GSI неизвестна. [Ограничения OTA](diagnostics.md#ota) |
+| Updater | `org.lineageos.updater` | Нет | Нет | Ожидается по common.mk. Автор GSI сообщил о намеренном удалении OTA; добавление чужого APK не разрешено. [Анализ OTA](ota.md) |
+
+В [обсуждении сборок Andy Yan](https://xdaforums.com/t/discontinued-gsi-14-lineageos-21-trebledroid-based.4654132/page-7) автор связал удаление OTA с риском для Magisk и рекомендацией обновляться рядом с ПК. Это объясняет отсутствие APK, но не подтверждает совместимость какого-либо стороннего пакета с T1D1.
 
 `common_full_tablet.mk` наследует `common_mobile_full.mk`, `tablet.mk` и `telephony.mk`. Через `common_mobile.mk` подключается `common.mk`. Это ориентир для сравнения. Фактические параметры сборки GSI могут отличаться.
 
