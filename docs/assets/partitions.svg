@@ -1,36 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="358" viewBox="0 0 460 358" role="img" aria-labelledby="title desc">
-  <title id="title">Разделы Teclast T40 Air в рабочей конфигурации</title>
-  <desc id="desc">Вне super находятся boot_a, vendor_boot_a и vbmeta. В super находятся system_a с GSI и заводские vendor_a, odm_a и vendor_dlkm_a. product_a имеет нулевой размер, system_ext_a не монтируется.</desc>
-  <style>
-    .bg { fill: #eef7f7; stroke: #b7d5d6 }
-    .card { fill: #fff; stroke: #b7d5d6 }
-    .gsi { fill: #d3efed; stroke: #8ebebd }
-    .text { fill: #172f34; font: 16px system-ui, sans-serif }
-    .title { fill: #075d61; font: 700 20px system-ui, sans-serif }
-    .note { fill: #3e5b61; font: 14px system-ui, sans-serif }
-    .code { font: 16px monospace }
-    @media (prefers-color-scheme: dark) {
-      .bg { fill: #102629; stroke: #416065 }
-      .card { fill: #182f33; stroke: #416065 }
-      .gsi { fill: #18434a; stroke: #4a787b }
-      .text { fill: #e7f4f4 }
-      .title { fill: #80dfd8 }
-      .note { fill: #b8d2d3 }
-    }
-  </style>
-  <rect x="1" y="1" width="458" height="356" rx="16" class="bg"/>
-  <text x="20" y="31" class="title">Разделы · слот A</text>
-  <rect x="20" y="45" width="420" height="86" rx="9" class="card"/>
-  <text x="34" y="69" class="text">Отдельные физические разделы</text>
-  <text x="34" y="94" class="text code">boot_a · vendor_boot_a</text>
-  <text x="34" y="116" class="note">Заводские разделы vbmeta</text>
-  <rect x="20" y="144" width="420" height="194" rx="9" class="card"/>
-  <text x="34" y="169" class="text"><tspan class="code">super</tspan> · динамические разделы</text>
-  <rect x="34" y="182" width="392" height="53" rx="7" class="gsi"/>
-  <text x="46" y="204" class="text code">system_a · LineageOS 21 GSI</text>
-  <text x="46" y="225" class="note">Содержит собственные product и system_ext</text>
-  <text x="34" y="259" class="text code">vendor_a · odm_a · vendor_dlkm_a</text>
-  <text x="34" y="279" class="note">Заводские образы из V1.04</text>
-  <text x="34" y="302" class="note"><tspan class="code">product_a</tspan> · 0 байт</text>
-  <text x="34" y="323" class="note"><tspan class="code">system_ext_a</tspan> · сохранён без монтирования</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="470" viewBox="0 0 410 470" role="img" aria-labelledby="title">
+<title id="title">Разделы слота A</title>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="410" height="470" rx="18" fill="#10253b"/>
+<text x="20" y="35" fill="#f6fbff" font-size="23" font-weight="700">Разделы слота A</text>
+<rect x="14" y="52" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="61" width="4" height="39" rx="8" fill="#8dc6ff"/>
+<text x="26" y="75" fill="#8dc6ff" font-size="15" font-weight="700">boot_a</text>
+<text x="26" y="96" fill="#f6fbff" font-size="14" font-weight="400">Заводское ядро и ramdisk</text>
+<rect x="14" y="115" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="124" width="4" height="39" rx="8" fill="#65ead1"/>
+<text x="26" y="138" fill="#65ead1" font-size="15" font-weight="700">vendor_boot_a</text>
+<text x="26" y="159" fill="#f6fbff" font-size="14" font-weight="400">Изменён только first-stage fstab</text>
+<rect x="14" y="178" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="187" width="4" height="39" rx="8" fill="#8dc6ff"/>
+<text x="26" y="201" fill="#8dc6ff" font-size="15" font-weight="700">vbmeta_system_a · vbmeta_product_a</text>
+<text x="26" y="222" fill="#f6fbff" font-size="14" font-weight="400">Отдельные разделы метаданных</text>
+<text x="20" y="260" fill="#bed1df" font-size="13" font-weight="700">ВНУТРИ SUPER</text>
+<rect x="14" y="269" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="278" width="4" height="39" rx="8" fill="#65ead1"/>
+<text x="26" y="292" fill="#65ead1" font-size="15" font-weight="700">system_a</text>
+<text x="26" y="313" fill="#f6fbff" font-size="14" font-weight="400">Google GSI Andy Yan · ext4</text>
+<rect x="14" y="332" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="341" width="4" height="39" rx="8" fill="#8dc6ff"/>
+<text x="26" y="355" fill="#8dc6ff" font-size="15" font-weight="700">vendor_a · odm_a · vendor_dlkm_a</text>
+<text x="26" y="376" fill="#f6fbff" font-size="14" font-weight="400">Заводские разделы с AVB</text>
+<rect x="14" y="395" width="382" height="57" rx="8" fill="#1a354e"/>
+<rect x="14" y="404" width="4" height="39" rx="8" fill="#8dc6ff"/>
+<text x="26" y="418" fill="#8dc6ff" font-size="15" font-weight="700">product_a · system_ext_a</text>
+<text x="26" y="439" fill="#f6fbff" font-size="14" font-weight="400">0 байт у первого, второй не монтируется</text>
+</g>
 </svg>

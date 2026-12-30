@@ -1,7 +1,7 @@
 <h1 align="center">LineageOS 21 для Teclast T40 Air</h1>
 
 <p align="center">
-  <img src="docs/assets/banner.webp" width="100%" alt="Иллюстрация Teclast T40 Air с бирюзовым экраном">
+  <img src="docs/assets/overview.svg" width="100%" alt="T1D1 с LineageOS 21. Макеты рабочего стола Quickstep и настроек экрана">
 </p>
 
 <p align="center">
@@ -9,47 +9,49 @@
   <img src="docs/assets/badge-lineage.svg" alt="LineageOS 21">
   <img src="docs/assets/badge-platform.svg" alt="Unisoc T616">
   <img src="docs/assets/badge-architecture.svg" alt="ARM64">
-  <br>
+</p>
+
+<p align="center">
   <a href="#status"><img src="docs/assets/badge-status.svg" alt="Статус · экспериментальный"></a>
   <a href="#build"><img src="docs/assets/badge-build.svg" alt="Сборка vendor_boot · локально проверена"></a>
 </p>
 
-<p align="center"><strong>Неофициальный порт TrebleDroid для ревизии T1D1</strong></p>
-
-[Устройство](#device) · [Состояние](#status) · [Оборудование](#hardware) · [Архитектура](#architecture) · [Загрузка](#boot) · [Отличия](#changes) · [История бутлупа](#bootloop)
-
-[Сборка](#build) · [Установка](#install) · [Восстановление](#restore) · [Проблемы](#issues) · [Планы](#roadmap) · [Источники](#credits)
-
-<a name="device"></a>
-## Паспорт устройства
-
 <p align="center">
-  <a href="https://www.teclast.com/zt/T40Air/"><img src="https://www.teclast.com/zt/T40Air/images/ztpic/3.jpg" width="360" alt="Teclast T40 Air спереди, сзади и в профиль. Изображение производителя"></a>
+  <a href="https://github.com/orasft/T1D1/actions/workflows/release.yml"><img src="https://github.com/orasft/T1D1/actions/workflows/release.yml/badge.svg" alt="GitHub Actions · выпуск по тегу"></a>
+  <a href="https://github.com/orasft/T1D1/issues"><img src="https://img.shields.io/github/issues-raw/orasft/T1D1?label=%D0%97%D0%B0%D0%B4%D0%B0%D1%87%D0%B8" alt="Открытые задачи GitHub"></a>
+  <a href="https://github.com/orasft/T1D1/commits/master/"><img src="https://img.shields.io/github/last-commit/orasft/T1D1/master?label=master" alt="Последний коммит в master"></a>
 </p>
 
-| Параметр | Teclast T40 Air · T1D1 |
-| --- | --- |
-| Платформа | Unisoc T616, 8 ядер · `ums9230_1h10` |
-| Архитектура | ARM64 (`arm64-v8a`), Virtual A/B |
-| Экран | IPS, 10,4″ · 1200 × 2000 |
-| Память | 8 ГБ ОЗУ, накопитель 256 ГБ |
-| Беспроводная связь | 4G, двухдиапазонный Wi-Fi, Bluetooth 5.0, спутниковая навигация |
-| Камеры | Основная 13 Мп, фронтальная 8 Мп |
-| Аккумулятор | 7200 мА·ч, USB Power Delivery до 18 Вт |
-| Заводская ОС | Android 13 · V1.04 от 22.11.2023 |
+**Неофициальный порт TrebleDroid LineageOS 21 для ревизии T1D1.** Система взята из готовой Google GSI Andy Yan. Локально собирается только `vendor_boot.img`. На баннере показаны схематичные экраны. Исходники и [контрольные суммы](docs/working.sha256) доступны в репозитории, образы нужно подготовить самостоятельно.
 
-Модель платформы, ABI, Virtual A/B и разрешение сверены на планшете. Ёмкость памяти, параметры панели, камер, связи и аккумулятора приведены по паспорту модели. Проверки функций в порте перечислены отдельно. [Спецификация и галерея Teclast](https://www.teclast.com/zt/T40Air/)
+[Оборудование](#hardware) · [Паспорт](#device) · [Архитектура](#architecture) · [Схемы](#boot) · [Изменения](#changes) · [Бутлуп](#bootloop)
+
+[Сборка](#build) · [Установка](#install) · [Возврат](#restore) · [Проблемы](#issues) · [Планы](#roadmap) · [Источники](#credits)
 
 <a name="status"></a>
-## Текущее состояние
+## Состояние на 30 декабря 2026 года
 
-[Сводка для продолжения](docs/context.md) · [Решения](docs/decisions.md) · [История работ](docs/history.md) · [Следующие проверки](docs/next-chat.md)
+> [!WARNING]
+> При [проверке ADB](docs/diagnostics.md#adb-tls) по Wi-Fi и USB служба сообщила, что не требует аутентификации. Используйте только доверенную сеть и USB-хост. Подключение с неизвестного ПК не проверяли.
 
-LineageOS 21 (Android 14) загрузилась на реальном T1D1. Проверена сборка TrebleDroid **`21.0-20261220-UNOFFICIAL-arm64_bgN`** в слоте A. Android завершил загрузку и первоначальную настройку, Quickstep открыл рабочий стол, локаль — `ru-RU`. SELinux работает в режиме **Enforcing**, загрузчик устройства разблокирован.
+| Проверка | Результат на T1D1 |
+| --- | --- |
+| [Перезагрузка](docs/diagnostics.md#stock-boot) | Через **56 с** Android сообщил о завершении загрузки. Холодный старт отложен. |
+| [Разделы слота A](docs/working.sha256) | SHA-256 всех трёх разделов совпали с комплектом. Заводской `boot_a` без Magisk, исправленный `vendor_boot_a`, исходный `system_a` из GSI. |
+| [Питание и сон](docs/diagnostics.md#usb-check) | По USB заряд колебался в пределах **9–10%**. За 4 мин 35 с с погашенным экраном счётчик вырос на 22,2 мА·ч. Устойчивую зарядку и глубокий сон подтвердить не удалось. |
+
+**Следующий шаг** — измерить рост заряда от сетевого адаптера с погашенным экраном. До устойчивой зарядки, уровня не менее 30% и проверки пути возврата отложите запись разделов и тесты перезагрузки.
+
+<details>
+<summary>Версия системы, приложения и режим защиты</summary>
+
+Проверена сборка `21.0-20261220-UNOFFICIAL-arm64_bgN`. Первоначальная настройка завершена. Рабочий стол — Quickstep, локаль — `ru-RU`. SELinux работает в режиме **Enforcing**, загрузчик разблокирован.
 
 Play Маркет открывается до экрана входа. Присутствуют GmsCore и Google Services Framework. F-Droid установлен и запускается. Семь дополнительных приложений Google обратимо отключены для пользователя. Экспериментальная сборка с уменьшенным набором пакетов пока не установлена.
 
-30 декабря вернули заводской `boot_a` без Magisk. Через 56 секунд после команды перезагрузки Android сообщил о завершении загрузки. Холодный старт пока не проверяли. [Проверка разделов и загрузки](docs/diagnostics.md#stock-boot)
+[Сводка](docs/context.md) · [Решения](docs/decisions.md) · [История](docs/history.md) · [Следующие проверки](docs/next-chat.md)
+
+</details>
 
 <a name="hardware"></a>
 ## Работоспособность оборудования
@@ -65,7 +67,23 @@ Play Маркет открывается до экрана входа. Прис�
 | Зарядка | Требует проверки | По USB заряд менялся между 9% и 10%. Устойчивый рост и USB PD не подтверждены. |
 | Звук и микрофон | Обнаружены | Встроенные динамик и микрофон есть в аудиополитике. Нужны тесты воспроизведения и записи. |
 | LTE, SIM, GNSS, microSD | Не проверено | Нет функциональных тестов в LineageOS. |
-| Датчики, сон и пробуждение | Частично проверено | Есть события акселерометра и датчика приближения. Экран гаснет по тайм-ауту. [Глубокий сон не подтверждён](docs/diagnostics.md#usb-check). |
+| Датчики, сон и пробуждение | Частично проверено | Есть события акселерометра и датчика приближения. Экран гаснет по тайм-ауту и просыпается по команде ADB. [Глубокий сон не подтверждён](docs/diagnostics.md#usb-check). |
+
+<a name="device"></a>
+## Паспорт устройства
+
+| Параметр | Teclast T40 Air · T1D1 |
+| --- | --- |
+| Платформа | Unisoc T616, 8 ядер · `ums9230_1h10` |
+| Архитектура | ARM64 (`arm64-v8a`), Virtual A/B |
+| Экран | IPS, 10,4″ · 1200 × 2000 |
+| Память | 8 ГБ ОЗУ, накопитель 256 ГБ |
+| Беспроводная связь | 4G, двухдиапазонный Wi-Fi, Bluetooth 5.0, спутниковая навигация |
+| Камеры | Основная 13 Мп, фронтальная 8 Мп |
+| Аккумулятор | 7200 мА·ч, USB Power Delivery до 18 Вт |
+| Заводская ОС | Android 13 · V1.04 от 22.11.2023 |
+
+Модель платформы, ABI, Virtual A/B и разрешение сверены на планшете. Ёмкость памяти, параметры панели, камер, связи и аккумулятора приведены по паспорту модели. Проверки функций в порте перечислены отдельно. [Спецификация и галерея Teclast](https://www.teclast.com/zt/T40Air/)
 
 <a name="architecture"></a>
 ## Архитектура прошивки
@@ -84,9 +102,11 @@ Virtual A/B описывает схему разделов и механизм �
 <a name="boot"></a>
 ## Разделы и процесс загрузки
 
+[Карта слота A](docs/assets/partitions.svg) показывает происхождение разделов. [Порядок загрузки](docs/assets/boot-flow.svg) объясняет, когда `init` использует [исправленный fstab](vendor2/fstab).
+
 <p align="center">
-  <img src="docs/assets/partitions.svg" width="460" alt="Разделы слота A. Заводской boot, адаптированный vendor_boot и отдельные vbmeta. В super находятся GSI и заводские аппаратные разделы.">
-  <img src="docs/assets/boot-flow.svg" width="460" alt="Загрузчик запускает заводское ядро. Первый этап init читает fstab, подготавливает пути к vbmeta и монтирует систему и аппаратные разделы. Android запускает Quickstep.">
+  <img src="docs/assets/partitions.svg" width="410" alt="Разделы слота A. Заводской boot, адаптированный vendor_boot и отдельные vbmeta. В super находятся GSI и заводские аппаратные разделы.">
+  <img src="docs/assets/boot-flow.svg" width="410" alt="Загрузчик запускает заводское ядро. Первый этап init читает fstab, подготавливает пути к vbmeta и монтирует систему и аппаратные разделы. Android запускает Quickstep.">
 </p>
 
 <a name="changes"></a>
@@ -116,9 +136,15 @@ Virtual A/B описывает схему разделов и механизм �
 
 [Воспроизводимая сборка и выпуск](docs/release.md) · [Применение патча и локальные комплекты](docs/install.md) · [Границы публикации](docs/audit.md)
 
-Шаблон GitHub Actions проверен локально. Для активации выпуска по тегу требуется право GitHub `workflow`.
+Зелёный бейдж сборки относится к локальной сверке SHA-256. Виджет GitHub Actions показывает состояние [выпуска по тегу](.github/workflows/release.yml). До первого запуска у него может отсутствовать результат.
 
-Нужны Linux, Python 3.11+, LZ4 и Android `mkbootimg`. Проверенные версии — `mkbootimg` 34.0.5 и LZ4 1.10.0. Команды выполняются из корня репозитория и работают с локальными файлами.
+В корне репозитория на Linux x86_64 с Python 3.11+ подготовьте [зависимости](docs/install.md). Скрипт проверяет суммы пакетов `mkbootimg` 34.0.5-12 и LZ4 1.10.0-4. Для стандартного каталога выполните команды в одной оболочке.
+
+```bash
+bash tools/deps.sh
+export PATH="$PWD/.deps/root/usr/bin:/usr/sbin:$PATH"
+export LD_LIBRARY_PATH="$PWD/.deps/root/usr/lib/x86_64-linux-gnu"
+```
 
 Для извлечения образов разделов из `payload.bin` полного OTA-обновления используйте [vm03/payload_dumper](https://github.com/vm03/payload_dumper). В каталоге утилиты установите зависимости из `requirements.txt` в отдельное окружение Python и поместите туда `payload.bin`. Команда `python3 payload_dumper.py payload.bin --out images` сохранит образы в `images/`. Для сборки из заводского PAC этот шаг не нужен.
 
@@ -138,7 +164,7 @@ python3 vendor2/build.py
 sha256sum -c vendor2/check.sha256
 ```
 
-Сборщик сверяет SHA-256 заводского входа, распаковывает ramdisk и изменяет один файл fstab. Затем заново распаковывает результат, проверяет DTB, bootconfig, содержимое ramdisk и финальный хеш. Размер `vendor2/vendor_boot.img` — 104 857 600 байт. Бейдж сборки отражает локальную проверку этого образа.
+Сборщик сверяет SHA-256 заводского входа, распаковывает ramdisk и изменяет один файл fstab. Затем заново распаковывает результат, проверяет DTB, bootconfig, содержимое ramdisk и финальный хеш. Размер `vendor2/vendor_boot.img` — 104 857 600 байт.
 
 [Исходник сборщика](vendor2/build.py) · [Проверенные хеши рабочего набора](docs/working.sha256)
 
@@ -176,7 +202,7 @@ sha256sum -c vendor2/check.sha256
 [Подробные наблюдения](docs/diagnostics.md#открытые-вопросы)
 
 <a name="roadmap"></a>
-## Roadmap
+## План проверок
 
 - [x] Загрузить LineageOS 21 на T1D1 с заводскими аппаратными компонентами и SELinux Enforcing.
 - [x] Воспроизвести локальную сборку `vendor_boot` и подтвердить хеш результата.
@@ -191,8 +217,8 @@ sha256sum -c vendor2/check.sha256
 
 - **LineageOS** — основа Android-системы и оформление страниц устройств. [LineageOS Wiki](https://lineageos.github.io/lineage_wiki/devices/gta4xlwifi/)
 - **TrebleDroid и Andy Yan** — адаптация и публикация GSI. [Каталог сборок LineageOS 21 TrebleDroid](https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-pre-qpr2-td/)
-- **Teclast** — заводская база, спецификация и изображение модели в паспорте. [T40 Air](https://www.teclast.com/zt/T40Air/) · [Прошивки и руководства](https://en.teclast.com/firmwaredownload/)
+- **Teclast** — заводская база, спецификация и галерея модели. [T40 Air](https://www.teclast.com/zt/T40Air/) · [Прошивки и руководства](https://en.teclast.com/firmwaredownload/)
 - **AOSP** — реализация раннего монтирования и утилиты распаковки образов. [Исходники init](https://android.googlesource.com/platform/system/core/+/refs/heads/android13-release/init/) · [Лицензия Apache 2.0 для unpack_bootimg.py](docs/Apache-2.0.txt)
 - **F-Droid и Magisk** — инструменты для пользовательской конфигурации Android. [F-Droid](https://f-droid.org/) · [Magisk](https://github.com/topjohnwu/Magisk)
 
-Баннер — оригинальный рендер для проекта. Схемы описывают рабочую конфигурацию T1D1. В репозитории хранятся исходники, проверенные контрольные суммы и обезличенная документация. Служебные журналы собираются локально после проверки идентичности устройства. [AGENTS.md](AGENTS.md) · [Границы публикации](docs/audit.md) · [Диагностика](docs/diagnostics.md) · [Коллектор журналов](tools/collect.sh)
+Схемы описывают рабочую конфигурацию T1D1. В репозитории хранятся исходники, проверенные контрольные суммы и обезличенная документация. Служебные журналы собираются локально после проверки идентичности устройства. [AGENTS.md](AGENTS.md) · [Границы публикации](docs/audit.md) · [Диагностика](docs/diagnostics.md) · [Коллектор журналов](tools/collect.sh)

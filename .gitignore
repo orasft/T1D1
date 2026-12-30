@@ -69,7 +69,7 @@ __pycache__/
 !/docs/install.md
 !/docs/assets/
 /docs/assets/*
-!/docs/assets/banner.webp
+!/docs/assets/overview.svg
 !/docs/assets/partitions.svg
 !/docs/assets/boot-flow.svg
 !/docs/assets/badge-android.svg
