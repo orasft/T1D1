@@ -69,7 +69,8 @@ __pycache__/
 !/docs/install.md
 !/docs/assets/
 /docs/assets/*
-!/docs/assets/overview.svg
+!/docs/assets/quickstep.png
+!/docs/assets/display.png
 !/docs/assets/partitions.svg
 !/docs/assets/boot-flow.svg
 !/docs/assets/badge-android.svg

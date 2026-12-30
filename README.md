@@ -1,7 +1,11 @@
 <h1 align="center">LineageOS 21 для Teclast T40 Air</h1>
 
 <p align="center">
-  <img src="docs/assets/overview.svg" width="100%" alt="T1D1 с LineageOS 21. Макеты рабочего стола Quickstep и настроек экрана">
+  <a href="docs/assets/quickstep.png"><img src="docs/assets/quickstep.png" width="420" alt="Рабочий стол Quickstep с ярлыками Google Play, F-Droid, браузера и настроек"></a>
+  <a href="docs/assets/display.png"><img src="docs/assets/display.png" width="420" alt="Настройки экрана на русском языке с ночной подсветкой и LiveDisplay"></a>
+</p>
+<p align="center">
+  <em>Фрагменты снимков с T1D1 от 30 декабря 2026 года · Рабочий стол Quickstep и настройки экрана</em>
 </p>
 
 <p align="center">
@@ -22,7 +26,7 @@
   <a href="https://github.com/orasft/T1D1/commits/master/"><img src="https://img.shields.io/github/last-commit/orasft/T1D1/master?label=master" alt="Последний коммит в master"></a>
 </p>
 
-**Неофициальный порт TrebleDroid LineageOS 21 для ревизии T1D1.** Система взята из готовой Google GSI Andy Yan. Локально собирается только `vendor_boot.img`. На баннере показаны схематичные экраны. Исходники и [контрольные суммы](docs/working.sha256) доступны в репозитории, образы нужно подготовить самостоятельно.
+**Неофициальный порт TrebleDroid LineageOS 21 для ревизии T1D1.** Система взята из готовой Google GSI Andy Yan. Локально собирается только `vendor_boot.img`. Исходники и [контрольные суммы](docs/working.sha256) доступны в репозитории, образы нужно подготовить самостоятельно.
 
 [Оборудование](#hardware) · [Паспорт](#device) · [Архитектура](#architecture) · [Схемы](#boot) · [Изменения](#changes) · [Бутлуп](#bootloop)
 
