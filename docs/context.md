@@ -2,11 +2,11 @@
 
 Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC.
 
-[Vanilla запущена](diagnostics.md#stand-transition) на T1D1. Android 14, слот A, SELinux Enforcing, русская локаль. Сверены три раздела. Первоначальная настройка завершена. Рабочий стол запущен. [Сверены семь APK, выбор приложений и подключение к прежней сети](diagnostics.md#vanilla-resolution).
+На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. Отдельно проверять стабильность сервисов после запуска и обновления.
 
 До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). Перенос приложений и данных не завершён.
 
-На ПК собрана [отдельная копия Vanilla с MindTheGapps](diagnostics.md#mindthegapps). В ней только три дополнительных APK и четыре XML. Изменённый образ без подписи AVB хранится приватно. Загрузку и сервисы Google не проверяли. Установленный профиль не меняли.
+[Исходная Vanilla](diagnostics.md#stand-transition) сохранена. [Проверка семи APK](diagnostics.md#vanilla-resolution) относится к ней. [Тестовый образ](diagnostics.md#mindthegapps) на 166,9 МиБ больше. В нём три дополнительных APK и четыре XML. Защиту аппаратных разделов сохранили.
 
 **До Stable** подтвердить устойчивую зарядку, температурную защиту, аутентификацию ADB и восстановление данных. Разовое разрешение на очистку использовано.
 

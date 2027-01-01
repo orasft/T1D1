@@ -12,11 +12,11 @@
 
 ## Состояние на 1 января 2027 года
 
-**Vanilla загрузилась на T1D1.** [Проверены три раздела](docs/diagnostics.md#stand-transition), русский язык выбран основным, запущен рабочий стол. MIN RU сохранена для возврата. [Копии данных](docs/diagnostics.md#data-check) неполные, восстановление на планшете не проверено.
+**На T1D1 загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live).** Без сброса заменили только `system_a`. Сверили три раздела, открыли Play Маркет и вернулись в Quickstep. Основной язык — русский. Вход и загрузку приложений не проверяли.
 
-**Vanilla 1.0 Stable остаётся целью испытаний.** Установлена `arm64_bvN` от 20.12.2026. [Системное OTA отключено](docs/ota.md).
+Этот эксперимент оцениваем отдельно от Vanilla 1.0 Stable. [Системное OTA отключено](docs/ota.md).
 
-Для проверки на ПК собрали [отдельный образ с минимальным MindTheGapps](docs/diagnostics.md#mindthegapps). Он не подписан для загрузки и не входит в выпуск. На планшете остаётся Vanilla без Google.
+[Исходная Vanilla](docs/diagnostics.md#stand-transition) и MIN RU сохранены для возврата. Изменённый образ без подписи AVB остаётся приватным. [Копии данных](docs/diagnostics.md#data-check) неполные, восстановление не проверено.
 
 > **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
 >
@@ -43,6 +43,7 @@
 | [Google GSI](docs/working.sha256) | Полная `bgN` | [Загрузилась](docs/diagnostics.md#stock-boot). Сохранена для возврата |
 | [**MIN RU**](docs/diagnostics.md#min-ru) | Google Play и F-Droid для установки приложений. Удалили 16 приложений | Вариант возврата. После замены `system_a` без очистки сверены три раздела |
 | [Vanilla](docs/diagnostics.md#vanilla) | `bvN` без Google и заменителей, со [штатными приложениями](docs/packages.md) | На ПК проверены [образ](docs/release.md#vanilla), [ресурсы и обработчики файлов](docs/packages.md#vanilla-intents). [Первый запуск подтверждён](docs/diagnostics.md#stand-transition) |
+| [Vanilla с MindTheGapps](docs/diagnostics.md#mindthegapps) | 2 600 МиБ, добавлены сервисы Google Play, Google Services Framework и Play Маркет | [Загрузка и запуск Play Маркета](docs/diagnostics.md#mtg-live) |
 
 [Комплект MIN RU](docs/release.md#return-min-ru) содержит сжатый `system`, исправленный `vendor_boot` и два варианта `boot` — заводской и с Magisk. [Суммы полной GSI](docs/working.sha256) относятся к отдельному установочному комплекту. Сохраняйте данные, настройки и конфигурацию модулей отдельно.
 
