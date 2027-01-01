@@ -1,5 +1,7 @@
 """Generate a public source patch or private image sets. No device I/O."""
 import argparse
+import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -14,8 +16,11 @@ from vendor2.build import build, digest, require
 
 FILES = """vendor2/build.py vendor2/fstab vendor2/check.sha256
 stock/unpack_bootimg.py stock/t1d1img.py docs/Apache-2.0.txt
-docs/install.md docs/ota.md docs/working.sha256 docs/audit.md tools/deps.sh
+docs/install.md docs/wallpapers.sha256 docs/ota.md docs/working.sha256 docs/audit.md tools/deps.sh
 tools/release.py tools/vanilla.py tools/gsi_inventory.py tests/test_build.py tests/test_release.py""".split()
+ALBUM = Path('Pictures/T1D1-Cosmos')
+WALLPAPERS = {name: checksum for checksum, name in (line.split() for line in
+              (ROOT / 'docs/wallpapers.sha256').read_text().splitlines())}
 SUMS = {p: h for h, p in (line.split() for line in
         (ROOT / 'docs/working.sha256').read_text().splitlines())}
 SYSTEM = 'google/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img'
@@ -65,10 +70,40 @@ def verify_factory(path):
                 f'Factory: expected vendor_boot v4 header, got {header.hex()}')
 
 
-def sums(folder):
+def wallpapers():
+    """Only ship the ten reviewed, checksum-pinned illustrations."""
+    folder = ROOT / ALBUM
+    require(not folder.parent.is_symlink() and not folder.is_symlink(), 'linked album')
+    require(len(WALLPAPERS) == len(set(WALLPAPERS.values())) == 10, 'expected ten wallpapers')
+    require({str(p.relative_to(ROOT)) for p in folder.iterdir()} == set(WALLPAPERS),
+            'unexpected album contents')
+    for name, checksum in sorted(WALLPAPERS.items()):
+        src = ROOT / name
+        require(src.is_file() and not src.is_symlink() and src.suffix == '.webp', name)
+        data = src.read_bytes()
+        require(hashlib.sha256(data).hexdigest() == checksum, f'{name}: incorrect SHA-256')
+        yield name, data
+
+
+def copy_wallpapers(folder):
+    (folder / ALBUM).mkdir(parents=True)
+    for name, data in wallpapers():
+        dest = folder / name
+        dest.write_bytes(data)
+        require(digest(dest) == WALLPAPERS[name], f'{name}: corrupt copy')
+
+
+def sums(folder, extra=()):
     lines = [f'{digest(p)}  {p.name}\n' for p in sorted(folder.iterdir()) if p.is_file()]
+    lines.extend(f'{digest(folder / name)}  {name}\n' for name in sorted(extra))
     (folder / 'SHA256SUMS').write_text(''.join(lines))
     subprocess.run(['sha256sum', '-c', 'SHA256SUMS'], cwd=folder, check=True)
+
+
+def add_file(tar, name, data):
+    info = tarfile.TarInfo(name)
+    info.size = len(data)
+    tar.addfile(info, io.BytesIO(data))
 
 
 def patch(path):
@@ -79,12 +114,11 @@ def patch(path):
             data = src.read_bytes()
             data.decode('utf-8')
             require(b'\0' not in data and len(data) < 100000, name)
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            with src.open('rb') as stream:
-                tar.addfile(info, stream)
+            add_file(tar, name, data)
+        for name, data in wallpapers():
+            add_file(tar, name, data)
     with tarfile.open(path) as tar:
-        require(tar.getnames() == sorted(FILES), 'incorrect patch contents')
+        require(tar.getnames() == sorted(FILES) + sorted(WALLPAPERS), 'incorrect patch contents')
         for member in tar:
             require(tar.extractfile(member).read() == (ROOT / member.name).read_bytes(),
                     'corrupt patch')
@@ -114,7 +148,11 @@ def generate(mode, out):
                     verify_factory(dest)
                 else:
                     check(dest, key)
-            sums(folder)
+            if group == 'install':
+                copy_wallpapers(folder)
+                sums(folder, WALLPAPERS)
+            else:
+                sums(folder)
     else:
         out.mkdir()
         patch(out / 'T1D1-patch.tar')
@@ -123,6 +161,7 @@ def generate(mode, out):
                     factory='T40Air_ROW_T1D1_11-05_V1.04_20231122_user',
                     system='LineageOS 21 Android 14 TrebleDroid ' + Path(SYSTEM).stem,
                     tools={'mkbootimg': '34.0.5-12', 'lz4': '1.10.0-4'},
+                    wallpapers=WALLPAPERS,
                     mode=mode, vendor_boot_rebuilt=mode != 'source',
                     expected={k: dict(bytes=v[0], sha256=SUMS[k]) for k, v in LAYOUT.items()})
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')

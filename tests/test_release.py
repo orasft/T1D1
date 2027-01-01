@@ -1,6 +1,8 @@
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
+from tools import release
 from tools.release import patch, check, verify_factory, BOOT, FACTORY, FILES, SUMS, VENDOR, ROOT
 
 
@@ -11,10 +13,70 @@ class ReleaseTests(unittest.TestCase):
             patch(first)
             patch(second)
             self.assertEqual(first.read_bytes(), second.read_bytes())
+            with tarfile.open(first) as tar:
+                names = [name for name in tar.getnames() if name.endswith('.webp')]
+                self.assertEqual(names, sorted(release.WALLPAPERS))
+                self.assertEqual(len(names), 10)
+                for name in names:
+                    data = tar.extractfile(name).read()
+                    self.assertEqual(data[8:16], b'WEBPVP8 ')
+                    self.assertEqual(int.from_bytes(data[16:20], 'little') + 20, len(data))
+                    self.assertEqual(data[26:30], (1254).to_bytes(2, 'little') * 2)
         for name in FILES:
             self.assertIn(Path(name).suffix, {'.py', '.md', '.sh', '.txt', '.sha256', ''})
         self.assertIn('docs/ota.md', FILES)
         self.assertEqual((ROOT/'vendor2/check.sha256').read_text().split(), [SUMS[VENDOR], VENDOR])
+
+    def test_reject_changed_album(self):
+        import shutil
+        from unittest.mock import patch as mock
+
+        with tempfile.TemporaryDirectory() as d, mock.object(release, 'ROOT', Path(d)):
+            album = Path(d) / release.ALBUM
+            shutil.copytree(ROOT / release.ALBUM, album)
+            extra = album / '.private'
+            extra.touch()
+            with self.assertRaisesRegex(ValueError, 'album contents'):
+                list(release.wallpapers())
+            extra.unlink()
+            image = next(album.iterdir())
+            image.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                list(release.wallpapers())
+            image.unlink()
+            with self.assertRaisesRegex(ValueError, 'album contents'):
+                list(release.wallpapers())
+            image.symlink_to(ROOT / release.ALBUM / image.name)
+            with self.assertRaisesRegex(ValueError, image.name):
+                list(release.wallpapers())
+
+    def test_only_install_includes_wallpapers(self):
+        import json
+        import shutil
+        from unittest.mock import patch as mock
+
+        with tempfile.TemporaryDirectory() as d, mock.object(release, 'ROOT', Path(d)):
+            root = Path(d)
+            shutil.copytree(ROOT / release.ALBUM, root / release.ALBUM)
+            for name in [*release.LAYOUT, 'docs/install.md']:
+                path = root / name
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b'fixture')
+            self.enterContext(mock.object(release, 'build'))
+            self.enterContext(mock.object(release, 'check'))
+            self.enterContext(mock.object(release, 'verify_factory'))
+            self.enterContext(mock.object(release.shutil, 'disk_usage')).return_value.free = 10**10
+            self.enterContext(mock.object(release.shutil, 'which', return_value='e2fsck'))
+            self.enterContext(mock.object(release.subprocess, 'run'))
+            kit = root / 'kit'
+            release.generate('kits', kit)
+            self.assertEqual(json.loads((kit / 'manifest.json').read_text())['wallpapers'],
+                             release.WALLPAPERS)
+            self.assertFalse((kit / 'restore' / 'Pictures').exists())
+            lines = (kit / 'install/SHA256SUMS').read_text().splitlines()
+            for name, checksum in release.WALLPAPERS.items():
+                self.assertIn(f'{checksum}  {name}', lines)
+                self.assertEqual((kit / 'install' / name).read_bytes(), (ROOT / name).read_bytes())
 
     def test_bad_image(self):
         with tempfile.TemporaryDirectory() as d:
@@ -90,7 +152,10 @@ class VanillaTests(unittest.TestCase):
             path = self.target / report['images'][profile]['file']
             self.assertEqual(gzip.decompress(path.read_bytes()), data)
         lines = (self.target / 'SHA256SUMS').read_text().splitlines()
-        self.assertEqual(len(lines), 3)
+        self.assertEqual(report['wallpapers'], release.WALLPAPERS)
+        self.assertEqual(len(lines), 13)
+        for name, checksum in release.WALLPAPERS.items():
+            self.assertIn(f'{checksum}  {name}', lines)
         for line in lines:
             checksum, name = line.split()
             self.assertEqual(sha256((self.target / name).read_bytes()).hexdigest(), checksum)

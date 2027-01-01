@@ -47,6 +47,8 @@ Workflow и локальный упаковщик не создают OTA payloa
 | `python3 tools/release.py verified` | Требует stock/vendor_boot.img. Дополнительно пересобирает vendor2/vendor_boot.img, сверяет ramdisk, DTB, bootconfig и итоговый хеш. Образ остаётся за пределами dist/. |
 | `python3 tools/release.py kits` | Только локально. Проверяет заводские boot, super, vendor_boot и готовую ext4 GSI. Собирает private-kits/install и private-kits/restore с отдельными суммами. |
 
+В режимах `source` и `verified` каталог `Pictures/T1D1-Cosmos` входит в `T1D1-patch.tar`. В режиме `kits` он попадает только в `install/`. При сравнении Vanilla альбом лежит в корне нового комплекта. Поле `wallpapers` в манифесте перечисляет пути относительно распакованного патча, `install/` или комплекта сравнения и SHA-256 файлов. [Перенос на планшет](install.md#wallpapers) выполняется после загрузки Android.
+
 Поле expected в манифесте содержит эталонные значения. Флаг vendor_boot_rebuilt показывает, проверялся ли образ в данном запуске. Набор для восстановления содержит заводской sparse super. Изменённый super не создаётся, поскольку загрузка подтверждена при изменении логических разделов на самом планшете. Перепаковка всего контейнера не проверена. В комплекте остаётся заводской boot. На стенде [MIN RU загрузилась с Magisk 31.1](diagnostics.md#magisk-min-ru). Новый запрос root от приложения после этой загрузки не подтверждён. Полная сборка LineageOS из исходников не выполняется.
 
 Для отдельной проверки AVB из корня выполните `python3 -m unittest discover -s tests -k BootTests.test_vendor_avb`. Убедитесь, что выполнен ровно один тест.

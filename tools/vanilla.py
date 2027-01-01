@@ -13,7 +13,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.gsi_inventory import PROFILES, inventory
-from tools.release import BOOT, EXPECTED_FACTORY, VENDOR, check, sums
+from tools.release import BOOT, EXPECTED_FACTORY, VENDOR, WALLPAPERS, check, copy_wallpapers, sums
 from vendor2.build import digest, require
 
 ARCHIVE = 'lineage-21.0-20261220-UNOFFICIAL-arm64_bvN.img.gz'
@@ -76,7 +76,9 @@ def prepare(root, target):
         require(before and after, 'empty APK inventory')
         restore = out / RESTORE
         compress_restore(base, restore)
+        copy_wallpapers(out)
         report = {
+            'wallpapers': WALLPAPERS,
             'factory': EXPECTED_FACTORY, 'partition': 'system_a',
             'status': 'comparison only, incompatible platform signatures, no flash or wipe',
             'unchanged': ['boot_a', 'vendor_boot_a', 'vendor_a', 'odm_a', 'vendor_dlkm_a'],
@@ -86,7 +88,7 @@ def prepare(root, target):
             'system_apk_packages': package_diff(before, after),
         }
         (out / 'manifest.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
-        sums(out)
+        sums(out, WALLPAPERS)
         require(not target.exists() and not target.is_symlink(), 'kit already exists')
         out.rename(target)
 
