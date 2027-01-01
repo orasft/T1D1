@@ -26,7 +26,7 @@
 
 [На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal-ready) Android показывает готовность HAL и статус 0 даже при пустом списке температур. Защита от перегрева пока не подтверждена.
 
-На профиле Google Play [проверили процессы и разрешения уведомлений](docs/diagnostics.md#mtg-idle). У GmsCore и GSF уведомления ограничены. Доставка push и расход без USB пока не проверены.
+На профиле Google Play [сверили подписи и разрешения после обновлений](docs/diagnostics.md#mtg-grants). Уведомления GmsCore ограничены. Play Маркет получил разрешение на уведомления. Доставка push и расход без USB пока не проверены.
 
 [На планшете сверили обработчики импорта и компоненты ярлыков](docs/diagnostics.md#migration-input). Для части ярлыков из MIN RU нет установленных приложений.
 
