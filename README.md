@@ -28,7 +28,7 @@
 
 На профиле Google Play [сверили подписи и разрешения после обновлений](docs/diagnostics.md#mtg-grants). [Ошибка поиска subscribedfeeds повторилась](docs/diagnostics.md#mtg-messages). Уведомления GmsCore ограничены. Play Маркет получил разрешение на уведомления. [Показания PowerStats](docs/diagnostics.md#mtg-powerstats) непригодны для оценки расхода по компонентам. Доставка push и расход без USB пока не проверены.
 
-[На планшете сверили обработчики импорта и компоненты ярлыков](docs/diagnostics.md#migration-input). Для части ярлыков из MIN RU нет установленных приложений. [Одному доступному ярлыку нужно другое место на видимой панели](docs/diagnostics.md#quickstep-grid).
+[На планшете сверили обработчики импорта и компоненты ярлыков](docs/diagnostics.md#migration-input). Для части ярлыков из MIN RU нет установленных приложений. [Одному доступному ярлыку нужно другое место на видимой панели](docs/diagnostics.md#quickstep-grid). [Скрытие значков и видимость виджетов](docs/diagnostics.md#quickstep-filter) проверять отдельно.
 
 ## Интерфейс T1D1
 
