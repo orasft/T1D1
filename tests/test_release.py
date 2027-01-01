@@ -1,9 +1,70 @@
+import hashlib
 from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
+from stock import check_super
 from tools import release
 from tools.release import patch, check, verify_factory, BOOT, FACTORY, FILES, SUMS, VENDOR, ROOT
+
+
+class FactorySuperTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (self.root / 'stock').mkdir()
+        self.output = self.root / 'stock/system_a.img'
+        self.raw = self.root / 'super.raw'
+        self.system = b'S' * 1024
+        vendor = b'V' * 512
+        self.data = b'H' * 512 + self.system + bytes(512) + vendor + bytes(512)
+        self.raw.write_bytes(self.data)
+        self.parts = (
+            ('system_a', 1, len(self.system), hashlib.sha256(self.system).hexdigest()),
+            ('vendor_a', 4, len(vendor), hashlib.sha256(vendor).hexdigest()),
+        )
+        self.enterContext(mock.patch.multiple(
+            check_super, ROOT=self.root, PARTITIONS=self.parts,
+            RAW_SIZE=len(self.data), RAW_SHA256=hashlib.sha256(self.data).hexdigest()))
+
+    def test_verify_and_save_once(self):
+        check_super.verify(self.raw)
+        self.assertFalse(self.output.exists())
+        check_super.verify(self.raw, True)
+        self.assertEqual(self.output.read_bytes(), self.system)
+        self.assertEqual(self.output.stat().st_mode & 0o777, 0o600)
+        self.output.write_bytes(b'keep')
+        with self.assertRaises(FileExistsError):
+            check_super.verify(self.raw, True)
+        self.assertEqual(self.output.read_bytes(), b'keep')
+
+    def test_corruption_inside_and_outside_partitions(self):
+        for offset, error in [(0, 'full super'), (512, 'system_a'), (1536, 'full super'),
+                              (2048, 'vendor_a'), (-1, 'full super')]:
+            with self.subTest(offset=offset):
+                data = bytearray(self.data)
+                data[offset] ^= 1
+                self.raw.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, error):
+                    check_super.verify(self.raw, True)
+                self.assertEqual(list(self.output.parent.iterdir()), [])
+
+    def test_sector_shift(self):
+        wrong = ('system_a', 2, *self.parts[0][2:])
+        with mock.patch.object(check_super, 'PARTITIONS', (wrong, self.parts[1])):
+            with self.assertRaisesRegex(ValueError, 'system_a'):
+                check_super.verify(self.raw)
+
+    def test_bad_input(self):
+        for data in (self.data[:-1], self.data + b'x'):
+            self.raw.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, 'size'):
+                check_super.verify(self.raw, True)
+        link = self.root / 'link'
+        link.symlink_to(self.raw)
+        with self.assertRaisesRegex(ValueError, 'regular'):
+            check_super.verify(link, True)
+        self.assertFalse(self.output.exists())
 
 
 class ReleaseTests(unittest.TestCase):
@@ -24,6 +85,7 @@ class ReleaseTests(unittest.TestCase):
                     self.assertEqual(data[26:30], (1254).to_bytes(2, 'little') * 2)
         for name in FILES:
             self.assertIn(Path(name).suffix, {'.py', '.md', '.sh', '.txt', '.sha256', ''})
+        self.assertIn('stock/check_super.py', FILES)
         self.assertIn('docs/ota.md', FILES)
         self.assertEqual((ROOT/'vendor2/check.sha256').read_text().split(), [SUMS[VENDOR], VENDOR])
 

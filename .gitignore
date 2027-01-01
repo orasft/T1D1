@@ -21,6 +21,7 @@
 !/stock/pactool.py
 !/stock/extract.py
 !/stock/lpinfo.py
+!/stock/check_super.py
 !/stock/t1d1img.py
 !/stock/unpack_bootimg.py
 /vendor2/*

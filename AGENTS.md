@@ -88,6 +88,8 @@ sha256sum -c vendor2/check.sha256
 ```
 Для упаковки в чистом каталоге выбери один режим `python3 tools/release.py source` (исходники), `python3 tools/release.py verified` (с оригиналом) или `python3 tools/release.py kits` (приватные комплекты по docs/install.md).
 
+Заводской super V1.04 проверяй на ПК через `python3 stock/check_super.py` по [инструкции возврата](docs/install.md#stock-super). Сохраняй извлечённый system_a только локально. При расхождении полного чтения остановись, даже если совпали все логические разделы.
+
 Для локального сравнения MIN RU и Vanilla используй `python3 tools/vanilla.py` по [инструкции](docs/release.md#vanilla). Нужен также aapt. Для отдельной копии образов стенда используй `python3 tools/vanilla.py --save-min-ru`, для повторной сверки — `python3 tools/vanilla.py --check-min-ru`. Каталоги `private-vanilla/` и `private-min-ru/` оставляй вне Git и CI. Данные и настройки сохраняй отдельно. Комплект не разрешает прошивку или сброс.
 
 Включай десять проверенных WebP из `Pictures/T1D1-Cosmos` в патч, установочный комплект и сравнение Vanilla. Проверяй `sha256sum -c docs/wallpapers.sha256`. Образы и комплекты возврата остаются без изменений.

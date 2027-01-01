@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from vendor2.build import build, digest, require
 
 FILES = """vendor2/build.py vendor2/fstab vendor2/check.sha256
-stock/unpack_bootimg.py stock/t1d1img.py docs/Apache-2.0.txt
+stock/check_super.py stock/unpack_bootimg.py stock/t1d1img.py docs/Apache-2.0.txt
 docs/install.md docs/wallpapers.sha256 docs/ota.md docs/working.sha256 docs/audit.md tools/deps.sh
 tools/release.py tools/vanilla.py tools/gsi_inventory.py tests/test_build.py tests/test_release.py""".split()
 ALBUM = Path('Pictures/T1D1-Cosmos')
