@@ -46,7 +46,7 @@ MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше 
 
 ## Проверки на планшете
 
-[Наблюдения на полной GSI и MIN RU](docs/diagnostics.md) по 31 декабря 2026 года. Для Vanilla каждую функцию предстоит проверить заново.
+[Наблюдения на полной GSI и MIN RU](docs/diagnostics.md) по 31 декабря 2026 года. На Vanilla [проверили выбор приложений Android](docs/diagnostics.md#vanilla-resolution). Открытие файлов и работу оборудования проверяем отдельно.
 
 1 января в заводских файлах нашли [модули охлаждения CPU и GPU](docs/diagnostics.md#thermal-static). На MIN RU [ядро показало температуры 15 зон](docs/diagnostics.md#min-ru-live), а Thermal HAL не вернул температур. До проверки защиты на устройстве исключены нагрузочные тесты.
 
