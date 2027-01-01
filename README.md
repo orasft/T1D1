@@ -22,9 +22,9 @@
 
 > **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). В [копии настроек Vanilla](docs/diagnostics.md#vanilla-settings) не нашли доверенного ключа ПК. [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
 >
-> **Используйте только доверенную сеть и USB-хост.** При [сетевой проверке](docs/diagnostics.md#adb-tls) служба ADB сообщила, что не требует аутентификации. После [отключения беспроводной отладки](docs/diagnostics.md#usb-offline) adbd перестал слушать TCP, но обязательная аутентификация осталась выключенной. Доверие к ПК не подтверждено. [Проверка с ПК](docs/diagnostics.md#host-access) учитывает, что обычная оболочка может не видеть порт TLS. [Обе версии adbd в исходной Vanilla](docs/diagnostics.md#vanilla-adbd) читают `ro.adb.secure`. На текущем профиле значение равно 0.
+> **Используйте только доверенную сеть и USB-хост.** При [сетевой проверке](docs/diagnostics.md#adb-tls) служба ADB сообщила, что не требует аутентификации. После [отключения беспроводной отладки](docs/diagnostics.md#usb-offline) adbd перестал слушать TCP, но обязательная аутентификация осталась выключенной. Доверие к ПК не подтверждено. [Проверка с ПК](docs/diagnostics.md#host-access) учитывает, что обычная оболочка может не видеть порт TLS. [Обе версии adbd в исходной Vanilla](docs/diagnostics.md#vanilla-adbd) читают `ro.adb.secure`. На текущем профиле значение равно 0. [После смены загрузки с MindTheGapps](docs/diagnostics.md#mtg-usb-trust) в таблицах TCP оболочки видели только локальные слушатели AmneziaVPN.
 
-[На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. Защита от перегрева на планшете пока не подтверждена.
+[На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal) температура батареи доступна, защита от перегрева пока не подтверждена.
 
 ## Интерфейс T1D1
 
