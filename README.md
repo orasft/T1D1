@@ -18,7 +18,7 @@
 
 [Исходная Vanilla](docs/diagnostics.md#stand-transition) и MIN RU сохранены для возврата. Изменённый образ без подписи AVB остаётся приватным. [Копии данных](docs/diagnostics.md#data-check) неполные, восстановление не проверено.
 
-> **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
+> **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). В [копии настроек Vanilla](docs/diagnostics.md#vanilla-settings) не нашли доверенного ключа ПК. [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
 >
 > **Используйте только доверенную сеть и USB-хост.** При [сетевой проверке](docs/diagnostics.md#adb-tls) служба ADB сообщила, что не требует аутентификации. После [отключения беспроводной отладки](docs/diagnostics.md#usb-offline) adbd перестал слушать TCP, но обязательная аутентификация осталась выключенной. Доверие к ПК не подтверждено. [Проверка с ПК](docs/diagnostics.md#host-access) учитывает, что обычная оболочка может не видеть порт TLS. [Обе версии adbd в исходной Vanilla](docs/diagnostics.md#vanilla-adbd) читают `ro.adb.secure`. На текущем профиле значение равно 0.
 
