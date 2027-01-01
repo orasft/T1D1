@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="t1d1-github" fetch="https://github.com/" />
+
+  <!-- Шаблон для отдельных репозиториев. Пока деревья находятся в T1D1. -->
+  <project path="device/teclast/t1d1" name="orasft/android_device_teclast_t1d1" remote="t1d1-github" revision="master" clone-depth="1" />
+  <project path="vendor/teclast/t1d1" name="orasft/android_vendor_teclast_t1d1" remote="t1d1-github" revision="master" clone-depth="1" />
+  <project path="kernel/teclast/t1d1" name="orasft/android_kernel_teclast_t1d1" remote="t1d1-github" revision="master" clone-depth="1" />
+</manifest>

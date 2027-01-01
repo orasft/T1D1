@@ -1,0 +1,39 @@
+# Подтверждённые пути V1.04. Список неполный, по одному файлу на строку.
+# Графика и мультимедиа
+vendor/bin/hw/android.hardware.graphics.composer@2.4-service
+vendor/etc/init/android.hardware.graphics.composer@2.4-service.rc
+vendor/bin/hw/android.hardware.graphics.allocator@4.0-service
+vendor/lib64/hw/android.hardware.graphics.mapper@4.0-impl-arm.so
+vendor/lib64/egl/libGLES_mali.so
+vendor/bin/hw/android.hardware.media.c2@1.1-unisoc-service
+vendor/lib64/libcodec2_unisoc_store.so
+
+# Звук и камеры
+vendor/bin/hw/android.hardware.audio.service
+vendor/lib64/hw/android.hardware.audio@7.1-impl.so
+odm/etc/audio_route.xml
+vendor/bin/hw/android.hardware.camera.provider@2.4-service
+vendor/lib64/hw/android.hardware.camera.provider@2.4-impl-sprd.so
+odm/lib64/hw/camera.ums9230.so
+
+# Датчики, индикация и питание
+vendor/bin/hw/android.hardware.sensors-service.multihal
+odm/etc/sensor_config.xml
+vendor/bin/hw/vendor.sprd.hardware.lights-service
+vendor/bin/hw/vendor.sprd.hardware.vibrator-service
+vendor/bin/hw/vendor.sprd.hardware.thermal@2.0-service
+vendor/bin/hw/vendor.unisoc.hardware.power-service
+vendor/bin/hw/android.hardware.health-service.example
+
+# Связь и навигация
+vendor/bin/hw/android.hardware.wifi@1.0-service
+vendor/bin/hw/android.hardware.bluetooth@1.1-service.unisoc
+odm/etc/init/wcn.rc
+vendor/etc/init/unisoc.rild.rc
+vendor/lib64/librilcore.so
+vendor/bin/hw/vendor.sprd.hardware.gnss@2.2-service
+
+# Загрузка, DRM и проверка доступа
+vendor/bin/hw/vendor.sprd.hardware.boot@1.2-service
+vendor/bin/hw/android.hardware.drm-service.widevine
+vendor/bin/hw/android.hardware.gatekeeper@1.0-service.trusty

@@ -43,6 +43,8 @@
 
 ## Код, стиль и соглашения
 
+[Деревья LineageOS](docs/official-lineageos-gap.md) экспериментальные. Проверяй их в `tests/test_trees.py` на синтетических файлах. Оставляй извлечённые компоненты и сгенерированный `device-vendor.mk` вне Git и патча. При изменении `vendor2/fstab` сверяй с ним копию `vendor/teclast/t1d1/fstab.t1d1`.
+
 - Используй только T40Air_ROW_T1D1_11-05_V1.04_20231122_user от 22.11.2023. Извлекай Firmware.pac через `stock/extract.py`, OTA payload.bin через [vm03/payload_dumper](https://github.com/vm03/payload_dumper) в отдельный каталог.
 - В `vendor2/build.py` меняй только first-stage fstab внутри ramdisk. Сверяй вывод `make_fstab` с `vendor2/fstab`. Сохраняй раннее обнаружение vbmeta_system и vbmeta_product, проверяй повторной распаковкой ramdisk, DTB, bootconfig и итоговый хеш.
 - В `tools/release.py` импортируй `build`, `digest` и `require` из `vendor2.build`. Не связывай сборщик с упаковкой, диагностикой или доступом к планшету.
