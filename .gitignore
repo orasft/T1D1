@@ -165,3 +165,4 @@ __pycache__/
 
 !/tools/usb_power.py
 !/tests/test_usb_power.py
+!/tests/test_docs.py
