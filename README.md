@@ -12,7 +12,7 @@
 
 **[Поддержка Google Play](docs/install.md#google-play)** доступна в отдельном профиле LineageOS 21. При [локальной сборке](docs/release.md#mindthegapps) в копию Vanilla добавляются три приложения из MindTheGapps 14 ARM64 и четыре XML. Исходная Vanilla остаётся без Google.
 
-## Состояние на 1 января 2027 года
+## Состояние на 2 января 2027 года
 
 **На T1D1 загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live).** Без сброса заменили только `system_a`. Сверили три раздела, открыли Play Маркет и вернулись в Quickstep. Основной язык — русский. Вход и загрузку приложений не проверяли.
 
@@ -24,7 +24,7 @@
 >
 > **Используйте только доверенную сеть и USB-хост.** При [сетевой проверке](docs/diagnostics.md#adb-tls) служба ADB сообщила, что не требует аутентификации. После [отключения беспроводной отладки](docs/diagnostics.md#usb-offline) adbd перестал слушать TCP, но обязательная аутентификация осталась выключенной. Доверие к ПК не подтверждено. [Проверка с ПК](docs/diagnostics.md#host-access) учитывает, что обычная оболочка может не видеть порт TLS. [Обе версии adbd в исходной Vanilla](docs/diagnostics.md#vanilla-adbd) читают `ro.adb.secure`. На текущем профиле значение равно 0. [После смены загрузки с MindTheGapps](docs/diagnostics.md#mtg-usb-trust) в таблицах TCP оболочки видели только локальные слушатели AmneziaVPN.
 
-[На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal) температура батареи доступна, защита от перегрева пока не подтверждена.
+[На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal-ready) Android показывает готовность HAL и статус 0 даже при пустом списке температур. Защита от перегрева пока не подтверждена.
 
 На профиле Google Play [проверили процессы и разрешения уведомлений](docs/diagnostics.md#mtg-idle). У GmsCore и GSF уведомления ограничены. Доставка push и расход без USB пока не проверены.
 
