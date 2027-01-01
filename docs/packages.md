@@ -8,6 +8,10 @@
 [tablet.mk](https://github.com/LineageOS/android_vendor_lineage/blob/lineage-21.0/config/tablet.mk),
 [telephony.mk](https://github.com/LineageOS/android_vendor_lineage/blob/lineage-21.0/config/telephony.mk).
 
+## Обязательные пользовательские приложения T1D1
+
+[AmneziaVPN](install.md#amnezia) (`org.amnezia.vpn`) нужен для подключения к VPN. Учитываем его отдельно от штатных пакетов GSI.
+
 ## Что есть в образах от 20.12.2026
 
 В шести каталогах приложений найдено 104 APK в Vanilla (`arm64_bvN`) и 120 в Google (`arm64_bgN-signed`). Все идентификаторы из Vanilla есть и в Google. Сравнение относится к готовым образам Andy Yan. На T1D1 загружался только второй профиль. Запуск отмечен по журналу первоначальной настройки и [проверке рабочего стола](diagnostics.md).

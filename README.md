@@ -45,6 +45,8 @@
 | [Vanilla](docs/diagnostics.md#vanilla) | `bvN` без Google и заменителей, со [штатными приложениями](docs/packages.md) | На ПК проверены [образ](docs/release.md#vanilla), [ресурсы и обработчики файлов](docs/packages.md#vanilla-intents). [Первый запуск подтверждён](docs/diagnostics.md#stand-transition) |
 | [Vanilla с MindTheGapps](docs/diagnostics.md#mindthegapps) | 2 600 МиБ, добавлены сервисы Google Play, Google Services Framework и Play Маркет | [Загрузка и запуск Play Маркета](docs/diagnostics.md#mtg-live) |
 
+**[AmneziaVPN](docs/install.md#amnezia) — обязательное пользовательское приложение T1D1.** Установите его отдельно после настройки Android.
+
 [Комплект MIN RU](docs/release.md#return-min-ru) содержит сжатый `system`, исправленный `vendor_boot` и два варианта `boot` — заводской и с Magisk. [Суммы полной GSI](docs/working.sha256) относятся к отдельному установочному комплекту. Сохраняйте данные, настройки и конфигурацию модулей отдельно.
 
 MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше MIN RU ещё на **575,8 МиБ**. При [одинаковом сжатии](docs/diagnostics.md#same-gzip) разница составляет **117,1 МиБ**. После очистки на Vanilla [сняли показания /data](docs/diagnostics.md#vanilla-boot2). Объём пользовательских данных изменился, сравнение свободного места пока некорректно.

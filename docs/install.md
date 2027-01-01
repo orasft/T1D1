@@ -20,6 +20,15 @@ sha256sum -c vendor2/check.sha256
 
 Для комплектов добавьте заводские stock/boot.img, stock/super.img и полный распакованный google/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img. Проверьте сумму архива .gz по docs/working.sha256 перед распаковкой. Выполните `python3 tools/release.py kits` при свободных 9 ГиБ. Сохраните private-kits/restore отдельно до установки. В обоих подкаталогах проверьте `sha256sum -c SHA256SUMS`. Файлы комплектов приватные.
 
+<a name="amnezia"></a>
+## Обязательное приложение AmneziaVPN
+
+Для VPN-подключений на T1D1 установите **AmneziaVPN** как пользовательское приложение после настройки Android. APK не входит в системный образ или комплект установки.
+
+1. Сначала проверьте, установлен ли [пакет `org.amnezia.vpn`](https://play.google.com/store/apps/details?id=org.amnezia.vpn). Если он уже есть, сохраните приложение и его настройки.
+2. Если клиента нет, скачайте [официальный APK для Android](https://amnezia.org/ru/downloads). Для T1D1 выберите `arm64-v8a`. Установка на Vanilla не требует добавления Google Play.
+3. Откройте AmneziaVPN из Quickstep и проверьте, что появился основной экран. Проверяйте подключение отдельно. Храните ключи и конфигурацию VPN только у себя.
+
 <a name="wallpapers"></a>
 ## Обои «Космос»
 
