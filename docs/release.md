@@ -45,7 +45,7 @@ Workflow и локальный упаковщик не создают OTA payloa
 |---|---|
 | `python3 tools/release.py source` | Без заводских файлов создаёт dist/ с детерминированным T1D1-patch.tar, инструкцией, manifest.json и SHA256SUMS. Патч содержит исходный код преобразования fstab и инструменты проверки. |
 | `python3 tools/release.py verified` | Требует stock/vendor_boot.img. Дополнительно пересобирает vendor2/vendor_boot.img, сверяет ramdisk, DTB, bootconfig и итоговый хеш. Образ остаётся за пределами dist/. |
-| `python3 tools/release.py kits` | Только локально. Проверяет заводские boot, super, vendor_boot и готовую ext4 GSI. Собирает private-kits/install и private-kits/restore с отдельными суммами. |
+| `python3 tools/release.py kits` | Прежняя полная Google GSI (`arm64_bgN`). Локально проверяет заводские boot, super, vendor_boot и готовую ext4 GSI. Для MindTheGapps используйте [автономный ZIP](#google-kit). Собирает private-kits/install и private-kits/restore с отдельными суммами. |
 
 В режимах `source` и `verified` каталог `Pictures/T1D1-Cosmos` входит в `T1D1-patch.tar`. В режиме `kits` он попадает только в `install/`. При сравнении Vanilla альбом лежит в корне нового комплекта. Поле `wallpapers` в манифесте перечисляет пути относительно распакованного патча, `install/` или комплекта сравнения и SHA-256 файлов. [Перенос на планшет](install.md#wallpapers) выполняется после загрузки Android.
 
@@ -93,7 +93,7 @@ python3 tools/vanilla.py --check-pair private-vanilla
 <a name="mindthegapps"></a>
 ## MindTheGapps для Vanilla
 
-Только для локального анализа T1D1. Используйте исходную распакованную Vanilla Andy Yan `21.0-20261220-UNOFFICIAL-arm64_bvN` и [MindTheGapps 14.0.0 ARM64 от 03.02.2025](https://github.com/MindTheGapps/14.0.0-arm64/releases/tag/MindTheGapps-14.0.0-arm64-20250203_200051). Сохраните ZIP без переименования в приватном каталоге `private-mindthegapps/`. SHA-256 опубликован в файле .sha256sum рядом с ZIP. Суммы обоих входных файлов закреплены в [сборщике](../minimal/mindthegapps.py) и [списке GSI](../tools/gsi_inventory.py). Для MIN RU и полной Google GSI этот способ не подходит.
+Для приватной сборки Google Play на T1D1 используйте исходную распакованную Vanilla Andy Yan `21.0-20261220-UNOFFICIAL-arm64_bvN` и [MindTheGapps 14.0.0 ARM64 от 03.02.2025](https://github.com/MindTheGapps/14.0.0-arm64/releases/tag/MindTheGapps-14.0.0-arm64-20250203_200051). Сохраните ZIP без переименования в приватном каталоге `private-mindthegapps/`. SHA-256 опубликован в файле .sha256sum рядом с ZIP. Суммы обоих входных файлов закреплены в [сборщике](../minimal/mindthegapps.py) и [списке GSI](../tools/gsi_inventory.py). Для MIN RU и полной Google GSI этот способ не подходит.
 
 Для [профиля Google Play](install.md#google-play) нужны Python 3.11+, e2fsprogs, aapt и apksigner с поддержкой SDK 34. Вместо apksigner в PATH можно задать путь к JAR через APKSIGNER_JAR и использовать Java.
 
@@ -116,7 +116,23 @@ sha256sum private-mindthegapps/system.img
 
 Сборщик проверяет SHA-256, платформу, идентификаторы и подписи APK. На временной копии оставляет только ext4, расширяет её и через debugfs добавляет три APK и четыре отфильтрованных XML. В правилах остаются записи для выбранных пакетов и разрешённые рассылки Google. Установщик из ZIP не запускается. Программа сверяет содержимое, владельца, режим и метку SELinux новых файлов, проверяет ext4 и отказывается заменять готовый результат. Хеш фиксируйте для каждого экземпляра отдельно, временные метки могут отличаться.
 
-**Не повторять [экспериментальную установку](diagnostics.md#mtg-live).** На планшете установлена версия без подписи AVB. Подписанная копия хранится отдельно. Дерево хешей и подпись исходной Vanilla относятся только к исходным байтам. Образ не входит в исходный патч, установочные комплекты, выпуск или OTA. [Результат и ограничения](diagnostics.md#mindthegapps).
+**Не повторять [экспериментальную установку](diagnostics.md#mtg-live).** На планшете установлена версия без подписи AVB. Подписанная копия хранится отдельно. Дерево хешей и подпись исходной Vanilla относятся только к исходным байтам. Проверенную сборку с Google включаем в приватный ZIP этого профиля. Образы исключены из исходного патча, Git, CI, публичного выпуска и OTA. [Результат и ограничения](diagnostics.md#mindthegapps).
+
+<a name="google-kit"></a>
+## Автономный ZIP с Google Play для ПК
+
+[Упаковщик](../tools/google_kit.py) берёт только проверенные файлы T1D1. Нужны `private-mindthegapps/T1D1-20270102/system.img` от 2 января, `magisk-boot.img`, исправленный `vendor2/vendor_boot.img` и десять обоев. Эта сборка system отличается от эталона установленной ext4 временными метками. Упаковщик сверяет точные размеры и SHA-256 по эталонам проекта. Для другой сборки сначала проверьте её содержимое и зафиксируйте собственную сумму. Исходный ZIP GApps и подписанная копия AVB в комплект не входят.
+
+Из корня полного репозитория выполните команды ниже. Упаковщик проверяет содержимое до сохранения и не заменяет готовый результат.
+
+```bash
+set -euo pipefail
+umask 077
+python3 tools/google_kit.py
+python3 tools/google_kit.py --check
+```
+
+Результат — `private-mindthegapps/T1D1-LineageOS21-Google-20270102-PC.zip`. Сохраните выведенную сумму для сверки перед запуском. [Проверка и распаковка](google-kit.md) требуют только этого архива и инструментов ПК. Внутри находятся три образа, обои, инструкция, программа проверки, манифест и список сумм. Комплект предназначен для ручной работы с ПК. Для microG требуется собственная сборка без сервисов Google.
 
 <a name="mtg-avb"></a>
 ## Проверка подписи MindTheGapps на ПК

@@ -69,6 +69,8 @@ __pycache__/
 !/tests/test_build.py
 !/tools/collect.sh
 !/tools/release.py
+!/tools/google_kit.py
+!/tools/pc_kit.py
 !/tools/deps.sh
 !/tests/test_release.py
 !/docs/install.md
@@ -101,6 +103,7 @@ __pycache__/
 !/.devcontainer/README.md
 !/tests/workflow.py
 !/docs/release.md
+!/docs/google-kit.md
 !/docs/packages.md
 !/docs/ota.md
 !/tools/gsi_inventory.py

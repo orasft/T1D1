@@ -4,7 +4,9 @@
 
 На ПК готовь отдельный приватный комплект с microG вместо GApps, Magisk и приложением Magisk с управлением модулями. Проверяй происхождение файлов, подписи, совместимость microG и отсутствие конфликтующих пакетов. Не отключай системные проверки подписи. Оставляй исходную GSI неизменной. Сохраняй ru-RU, штатные приложения и интерфейс LineageOS по образцу Poco X3 NFC. Полностью русифицируй раздел [«Настройки TrebleDroid»](docs/diagnostics.md#treble-ru), включая описания, вложенные экраны и диалоги. Встроенный Xray остаётся отдельной разработкой после 1.0.
 
-[MindTheGapps](docs/diagnostics.md#mtg-live) относится к прежнему эксперименту. До согласованной чистой установки не меняй его состав на планшете. Для повторной проверки на ПК запускай `python3 minimal/mindthegapps.py --check`. Для воспроизведения прежнего эксперимента используй только проверенные входы с `python3 minimal/mindthegapps.py ПУТЬ_К_ИСХОДНОЙ_VANILLA_IMG` и тесты tests/test_mindthegapps.py. Оставляй ZIP и результат в приватном private-mindthegapps/ вне Git, CI и комплектов.
+[MindTheGapps](docs/diagnostics.md#mtg-live) относится к прежнему эксперименту. До согласованной чистой установки не меняй его состав на планшете. Для повторной проверки на ПК запускай `python3 minimal/mindthegapps.py --check`. Для воспроизведения прежнего эксперимента используй только проверенные входы с `python3 minimal/mindthegapps.py ПУТЬ_К_ИСХОДНОЙ_VANILLA_IMG` и тесты tests/test_mindthegapps.py. Храни исходный ZIP MindTheGapps и образы в приватном `private-mindthegapps/` вне Git, CI и публичных выпусков.
+
+Для каждого установочного профиля собирай один автономный архив со всеми нужными образами, без внешнего файла системы. Для [профиля Google](docs/release.md#google-kit) используй `python3 tools/google_kit.py`, проверяй через `python3 tools/google_kit.py --check` и тесты в tests/test_release.py. Включай проверенные `system.img`, `boot.img`, `vendor_boot.img` и десять WebP. Не добавляй исходный ZIP GApps, ключи, данные владельца или образы возврата. Не смешивай Google и microG. Упаковка не разрешает запись или сброс.
 
 [Подписанная копия MindTheGapps](docs/release.md#mtg-avb) хранится отдельно от установленной ext4. Проверяй её через avbtool с независимым открытым ключом проекта. Закрытый ключ храни вне репозитория и комплектов. Не заменяй ключ при повторной сборке. Подпись файла не разрешает прошивку или изменение цепочки доверия.
 
@@ -101,11 +103,11 @@ git ls-files -z -- '*.c' | xargs -0 -r -n 1 cc -fsyntax-only
 python3 vendor2/build.py
 sha256sum -c vendor2/check.sha256
 ```
-Для упаковки в чистом каталоге выбери один режим `python3 tools/release.py source` (исходники), `python3 tools/release.py verified` (с оригиналом) или `python3 tools/release.py kits` (приватные комплекты по docs/install.md).
+Для упаковки в чистом каталоге выбери один режим `python3 tools/release.py source` (исходники), `python3 tools/release.py verified` (с оригиналом) или `python3 tools/release.py kits` (прежняя полная Google GSI). Для профиля MindTheGapps используй [автономный ZIP](docs/release.md#google-kit).
 
 При анализе аппаратных разделов V1.04 на ПК проверяй развёрнутый super через `python3 stock/check_super.py` по [инструкции](docs/install.md#stock-super). При расхождении полного чтения остановись, даже если совпали все логические разделы.
 
-Для сравнения прежних профилей используй `python3 tools/vanilla.py` по [инструкции](docs/release.md#vanilla). Нужен также aapt. Каталоги `private-*/` оставляй вне Git и CI. Не включай старые системы и полный заводской образ в новый комплект.
+Для сравнения прежних профилей используй `python3 tools/vanilla.py` по [инструкции](docs/release.md#vanilla). Нужен также aapt. Каталоги `private-*/` оставляй вне Git и CI. В комплект microG не включай образы других профилей. Заводской комплект возврата храни отдельно.
 
 Включай десять проверенных WebP из `Pictures/T1D1-Cosmos` в патч, установочный комплект и сравнение Vanilla. Проверяй `sha256sum -c docs/wallpapers.sha256`.
 

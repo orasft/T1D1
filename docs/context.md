@@ -4,6 +4,8 @@
 
 Опубликованный [патч](https://github.com/orasft/T1D1/releases/tag/patch-2027.01.02) собирает на ПК только исправленный vendor_boot. [Проверка выпуска](diagnostics.md#patch-20270102) относится к этому компоненту. Ориентир для сравнения готовых GSI — Andy Yan TrebleDroid LineageOS 21 Android 14 arm64_bvN от 20.12.2026. Смену системной базы согласовать отдельно.
 
+Для Google Play [собрали и проверили автономный комплект на ПК](diagnostics.md#google-kit). В одном ZIP находятся system, boot и vendor_boot. Готовность профиля microG и чистую установку проверяем отдельно.
+
 ## Что установлено
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app.

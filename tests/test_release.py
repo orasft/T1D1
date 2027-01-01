@@ -1,9 +1,12 @@
 import hashlib
 from pathlib import Path
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
 from unittest import mock
+import zipfile
 from stock import check_super
 from tools import release
 from tools.release import patch, check, verify_factory, BOOT, FACTORY, FILES, SUMS, VENDOR, ROOT
@@ -88,8 +91,6 @@ class FactorySuperTests(unittest.TestCase):
             self.kit.verify_return(self.target, stock=True)
 
     def test_stock_expansion_failure_keeps_output_absent(self):
-        import subprocess
-
         self.factory_inputs()
         self.kit.subprocess.run.side_effect = [None, subprocess.CalledProcessError(1, 'simg2img')]
         with self.assertRaises(subprocess.CalledProcessError):
@@ -238,6 +239,121 @@ class ReleaseTests(unittest.TestCase):
             path.write_bytes(b'VNDRBOOT\x04\0\0\0' + b'\x00' * 104857588)
             with self.assertRaisesRegex(ValueError, 'SHA-256'):
                 verify_factory(path)
+
+
+@unittest.skipUnless((ROOT / 'AGENTS.md').is_file(),
+                     'Упаковщик Google доступен только в полном репозитории')
+class GoogleKitTests(unittest.TestCase):
+    def setUp(self):
+        from tools import google_kit
+
+        self.kit = google_kit
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = folder / 'sources'
+        self.target = folder / 'kit.zip'
+        self.inputs = {}
+
+        def fixture(member, source, data):
+            path = self.inputs[member] = self.root / source
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            return hashlib.sha256(data).hexdigest()
+
+        images = {}
+        for name, source in [('system', 'private-mindthegapps/T1D1-20270102/system.img'),
+                             ('boot', 'magisk-boot.img'),
+                             ('vendor_boot', 'vendor2/vendor_boot.img')]:
+            data = name.encode()
+            member = f'images/{name}.img'
+            images[member] = (source, len(data), fixture(member, source, data))
+        wallpapers = {}
+        for i in range(10):
+            member = f'Pictures/T1D1-Cosmos/{i:02}.webp'
+            wallpapers[member] = fixture(member, member, bytes([i]))
+        self.enterContext(mock.patch.multiple(google_kit, IMAGES=images, WALLPAPERS=wallpapers))
+
+    def test_self_contained_after_removing_inputs(self):
+        import json
+        import shutil
+
+        expected = {name: path.read_bytes() for name, path in self.inputs.items()}
+        self.kit.create(self.root, self.target)
+        shutil.rmtree(self.root)
+        self.kit.verify(self.target)
+        subprocess.run([sys.executable, '-I', self.target, 'check'], check=True,
+                       capture_output=True, cwd=self.target.parent)
+        with zipfile.ZipFile(self.target) as archive:
+            parts = json.loads(archive.read('manifest.json'))['partitions']
+            self.assertEqual(set(parts), {'boot_a', 'vendor_boot_a', 'system_a'})
+            for part, info in parts.items():
+                filename = 'images/' + part[:-2] + '.img'
+                self.assertEqual(info['file'], filename)
+                self.assertEqual(info['sha256'], hashlib.sha256(expected[filename]).hexdigest())
+                self.assertEqual(info['bytes'], len(expected[filename]))
+            for name, data in expected.items():
+                self.assertEqual(archive.read(name), data)
+
+    def test_reject_linked_input_directory(self):
+        path = self.inputs['images/system.img'].parent
+        moved = path.rename(self.root / 'moved')
+        path.symlink_to(moved, target_is_directory=True)
+        with self.assertRaises((ValueError, OSError)):
+            self.kit.create(self.root, self.target)
+        self.assertFalse(self.target.exists())
+
+    def test_reject_substituted_inputs(self):
+        for member in self.inputs:
+            with self.subTest(member=member):
+                path = self.inputs[member]
+                data = path.read_bytes()
+                path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+                with self.assertRaises((ValueError, OSError)):
+                    self.kit.create(self.root, self.target)
+                self.assertFalse(self.target.exists())
+                path.write_bytes(data)
+
+    def test_reject_linked_system(self):
+        path = self.inputs['images/system.img']
+        saved = path.rename(self.root / 'saved.img')
+        path.symlink_to(saved)
+        with self.assertRaises((ValueError, OSError)):
+            self.kit.create(self.root, self.target)
+        self.assertFalse(self.target.exists())
+
+    def test_no_overwrite(self):
+        self.target.write_bytes(b'keep')
+        with self.assertRaises((ValueError, OSError)):
+            self.kit.create(self.root, self.target)
+        self.assertEqual(self.target.read_bytes(), b'keep')
+
+    def test_reject_duplicate_system(self):
+        self.kit.create(self.root, self.target)
+        with zipfile.ZipFile(self.target, 'a') as archive, self.assertWarns(UserWarning):
+            archive.writestr('images/system.img', b'system')
+        with self.assertRaises(ValueError):
+            self.kit.verify(self.target)
+
+    def test_reject_incomplete_extended_or_changed_archive(self):
+        from copy import copy
+
+        self.kit.create(self.root, self.target)
+        changed = self.target.with_name('changed.zip')
+        with zipfile.ZipFile(self.target) as original:
+            for mode in ('missing', 'extra', 'replaced'):
+                with self.subTest(mode=mode):
+                    with zipfile.ZipFile(changed, 'w') as archive:
+                        for item in original.infolist():
+                            data = original.read(item)
+                            if item.filename == 'images/system.img':
+                                if mode == 'missing':
+                                    continue
+                                if mode == 'replaced':
+                                    data = data.upper()
+                            archive.writestr(copy(item), data)
+                        if mode == 'extra':
+                            archive.writestr('payload.bin', b'unexpected')
+                    with self.assertRaises((ValueError, OSError)):
+                        self.kit.verify(changed)
 
 
 class VanillaTests(unittest.TestCase):
