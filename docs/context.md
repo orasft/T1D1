@@ -2,7 +2,7 @@
 
 Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC.
 
-На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. Отдельно проверять стабильность сервисов после запуска и обновления.
+На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. Безопасный возврат с этими обновлениями пока не проверен.
 
 На текущей сборке [установили AmneziaVPN 5.1.1.10](diagnostics.md#amnezia-live). Android подтвердил запуск через ADB. Открытие из Quickstep и подключение по Xray пока не проверяли. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
