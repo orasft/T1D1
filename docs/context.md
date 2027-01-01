@@ -10,7 +10,7 @@
 
 **Комплекты на ПК.** [Проверены](diagnostics.md#return-recheck) `private-stock/` для V1.04, `private-min-ru/` для MIN RU и `private-vanilla-cosmos/` для сравнения с Vanilla. Старые `private-kits/restore/` и `private-vanilla/` неполные. Не брать из них образы. Все копии на одном носителе.
 
-До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). [Девять баз MIN RU](diagnostics.md#sqlite-restore) восстановлены в памяти на ПК. Проверка внешних ключей контактов выявила расхождение в схеме. Прямые проверки связей прошли. Перенос приложений и данных на Android не завершён.
+До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). [Сверены семь зашифрованных архивов](diagnostics.md#etar-copies). Для Etar подготовлены отдельные ICS с теми же событиями, что в общем календаре. [Девять баз MIN RU](diagnostics.md#sqlite-restore) восстановлены в памяти на ПК. Проверка внешних ключей контактов выявила расхождение в схеме. Прямые проверки связей прошли. Перенос приложений и данных на Android не завершён.
 
 [Исходная Vanilla](diagnostics.md#stand-transition) сохранена. [Проверка семи APK](diagnostics.md#vanilla-resolution) относится к ней. [Тестовый образ](diagnostics.md#mindthegapps) на 166,9 МиБ больше. В нём три дополнительных APK и четыре XML. На ПК [подписали отдельную копию](diagnostics.md#mtg-avb) размером 2 641,2 МиБ. На стенде остаётся образ размером 2 600 МиБ без этой подписи. Защиту аппаратных разделов сохранили.
 

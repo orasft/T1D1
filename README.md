@@ -18,7 +18,7 @@
 
 Этот эксперимент оцениваем отдельно от Vanilla 1.0 Stable. [Обновления GmsCore и Play Маркета находятся в пользовательском разделе](docs/diagnostics.md#mtg-return). [В модели на ПК](docs/diagnostics.md#migration-pc) обновления могут остаться после замены системы, а данные исчезнувших пакетов могут быть удалены. Реальный возврат с сохранением данных пока не проверен. [Системное OTA отключено](docs/ota.md).
 
-[На ПК проверены копии исходной Vanilla, MIN RU и заводской V1.04](docs/diagnostics.md#return-recheck). [Копию MindTheGapps с подписью AVB проекта](docs/diagnostics.md#mtg-avb) проверили отдельно. На планшете осталась версия без этой подписи. [Копии данных](docs/diagnostics.md#data-check) неполные. [Девять баз MIN RU восстановили на ПК](docs/diagnostics.md#sqlite-restore). Импорт на Android ещё не проверен.
+[На ПК проверены копии исходной Vanilla, MIN RU и заводской V1.04](docs/diagnostics.md#return-recheck). [Копию MindTheGapps с подписью AVB проекта](docs/diagnostics.md#mtg-avb) проверили отдельно. На планшете осталась версия без этой подписи. [Копии данных](docs/diagnostics.md#data-check) неполные. [Девять баз MIN RU восстановили на ПК](docs/diagnostics.md#sqlite-restore). Для [испытания импорта в Etar](docs/diagnostics.md#etar-copies) подготовили отдельные ICS. Сохранение на Android ещё не проверено.
 
 > **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). В [копии настроек Vanilla](docs/diagnostics.md#vanilla-settings) не нашли доверенного ключа ПК. [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
 >
