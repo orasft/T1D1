@@ -203,6 +203,13 @@ class AccessTests(unittest.TestCase):
         self.assertNotIn('Новая загрузка', self.simulate(1, 7))
         self.assertEqual(self.now, 7)
 
+    def test_missing_bound_usb_never_falls_back_to_another_device(self):
+        with (access.ROOT / 'session.log').open('ab') as log:
+            log.write(b'otherTablet device product:T40Air_ROW\n')
+        self.overrides[USB, 'get-state'] = False
+        self.simulate(1)
+        self.assertEqual(self.calls, [(USB, 'get-state')])
+
     def test_target_mismatch_stops_before_adb(self):
         (access.ROOT / '.target').write_text('foreign')
         self.simulate(1)
