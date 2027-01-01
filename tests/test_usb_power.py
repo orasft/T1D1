@@ -1,6 +1,8 @@
 """Проверки серии измерений без подключения к устройству."""
 from contextlib import redirect_stderr, redirect_stdout
 import io
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -23,21 +25,69 @@ REPORT = """Current Battery Service state:
 
 
 class PowerTests(unittest.TestCase):
-    def simulate(self, boots, second=REPORT):
+    def simulate(self, boots, second=REPORT, change=None, at=3):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        device = root / '1-2.3'
+        device.mkdir()
+        (device / 'serial').write_text('testTablet\n')
+        (device / 'devnum').write_text('19\n')
         out = io.StringIO()
-        with (patch.object(power.access, 'target', return_value='testTablet'),
+        count = 0
+
+        def adb(serial, *args):
+            nonlocal count
+            self.assertEqual(serial, 'testTablet')
+            if args == ('get-devpath',):
+                count += 1
+                if count == at and change:
+                    change(device)
+                return 'usb:1-2.3'
+            if args == ('shell', 'getprop', 'sys.boot_completed'):
+                return '1'
+            self.assertEqual(args, ('shell', 'dumpsys', 'battery'))
+            return REPORT if count == 1 else second
+
+        with (patch.object(power, 'USB_DEVICES', root),
+              patch.object(power.access, 'target', return_value='testTablet'),
               patch.object(power.access, 'identify', side_effect=boots),
-              patch.object(power.access, 'adb', side_effect=['1', REPORT, '1', second]) as adb,
+              patch.object(power.access, 'adb', side_effect=adb),
               patch.object(power.time, 'monotonic', side_effect=[10, 41]),
               patch.object(power.time, 'sleep') as sleep,
               redirect_stdout(out), redirect_stderr(out)):
             status = power.run(2, 30)
         sleep.assert_called_once_with(30)
-        for call in adb.call_args_list:
-            self.assertIn(call.args, [('testTablet', 'shell', 'getprop', 'sys.boot_completed'),
-                                      ('testTablet', 'shell', 'dumpsys', 'battery')])
-        self.assertNotIn('testTablet', out.getvalue())
+        for private in ('testTablet', str(root), '1-2.3', 'otherTablet'):
+            self.assertNotIn(private, out.getvalue())
         return status, out.getvalue()
+
+    def test_same_boot_reconnected_or_replaced(self):
+        def replace_device(device):
+            device.rename(device.with_name('old'))
+            device.mkdir()
+            (device / 'serial').write_text('testTablet')
+            (device / 'devnum').write_text('19')
+
+        for change in (replace_device,
+                       lambda d: (d / 'serial').write_text('otherTablet'),
+                       lambda d: (d / 'devnum').write_text('20'),
+                       lambda d: (d / 'devnum').write_text('0'),
+                       lambda d: (d / 'devnum').write_text('bad'),
+                       lambda d: (d / 'serial').unlink()):
+            for at in (3, 4):
+                with self.subTest(change=change, at=at):
+                    status, text = self.simulate(['a'] * 4, change=change, at=at)
+                    self.assertEqual(status, 1)
+                    self.assertEqual(text.count(' мВ'), 1)
+                    self.assertNotIn('Изменение', text)
+
+    def test_invalid_usb_path_stops_before_sysfs(self):
+        for path in ('usb:', 'usb:../serial', 'usb:1-2/..', 'usb:1-2.3:1.0', 'unknown'):
+            with (self.subTest(path=path),
+                  patch.object(power.access, 'identify', return_value='boot'),
+                  patch.object(power.access, 'adb', return_value=path),
+                  patch.object(Path, 'stat', side_effect=AssertionError)):
+                with self.assertRaises(power.access.Refused):
+                    power.session('testTablet')
 
     def test_constant_counter_while_charging(self):
         status, text = self.simulate(['a'] * 4)

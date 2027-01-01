@@ -1,11 +1,32 @@
 """Серия чтений BatteryService на привязанном T1D1 по доверенному USB."""
 import argparse
 from dataclasses import dataclass
+from pathlib import Path
 import re
 import sys
 import time
 
 from tools import check_access as access
+
+USB_DEVICES = Path('/sys/bus/usb/devices')
+
+
+def session(serial):
+    boot = access.identify(serial, serial)
+    path = access.adb(serial, 'get-devpath')
+    if not re.fullmatch(r'usb:[1-9][0-9]*-[1-9][0-9]*(?:\.[1-9][0-9]*)*', path):
+        raise access.Refused('Не удалось определить путь USB в Linux.')
+    device = USB_DEVICES / path.removeprefix('usb:')
+    try:
+        inode = device.stat().st_ino
+        bound = (device / 'serial').read_text(encoding='ascii').strip()
+        number = (device / 'devnum').read_text(encoding='ascii').strip()
+        if (bound != serial or not re.fullmatch(r'[1-9][0-9]{0,2}', number)
+                or int(number) > 127 or device.stat().st_ino != inode):
+            raise access.Refused('Не подтверждена регистрация T1D1 на шине USB.')
+    except (OSError, UnicodeError):
+        raise access.Refused('Не удалось сверить устройство в sysfs.') from None
+    return boot, path, number, inode
 
 
 @dataclass(frozen=True)
@@ -47,18 +68,18 @@ def parse_battery(report):
 def run(count, interval):
     try:
         serial = access.target()
-        boot = access.identify(serial, serial)
+        initial = session(serial)
         first = None
         for index in range(count):
             if index:
                 time.sleep(interval)
-                if access.identify(serial, serial) != boot:
-                    raise access.Refused('Сменилась загрузка между замерами.')
+                if session(serial) != initial:
+                    raise access.Refused('Сменилась загрузка или USB-подключение между замерами.')
             if access.adb(serial, 'shell', 'getprop', 'sys.boot_completed') != '1':
                 raise access.Pending('Загрузка не завершена.')
             sample = parse_battery(access.adb(serial, 'shell', 'dumpsys', 'battery'))
-            if access.identify(serial, serial) != boot:
-                raise access.Refused('Сменилась загрузка во время чтения.')
+            if session(serial) != initial:
+                raise access.Refused('Сменилась загрузка или USB-подключение во время чтения.')
             now = time.monotonic()
             if first is None:
                 first, start = sample, now
