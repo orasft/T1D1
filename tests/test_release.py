@@ -27,6 +27,75 @@ class FactorySuperTests(unittest.TestCase):
             check_super, ROOT=self.root, PARTITIONS=self.parts,
             RAW_SIZE=len(self.data), RAW_SHA256=hashlib.sha256(self.data).hexdigest()))
 
+    def factory_inputs(self):
+        from tools import vanilla
+
+        self.kit = vanilla
+        self.target = self.root / 'private-stock'
+        for key, header in [(BOOT, b'ANDROID!'), (FACTORY, b'VNDRBOOT'), (release.SUPER, b'sparse')]:
+            data = header + (bytes(32) + bytes([4, 0, 0, 0]) if key == BOOT else b'')
+            if key == FACTORY:
+                data += b'stock'
+            (self.root / key).write_bytes(data)
+            self.enterContext(mock.patch.dict(release.LAYOUT, {key: (len(data), 0, header)}))
+            self.enterContext(mock.patch.dict(release.SUMS, {key: hashlib.sha256(data).hexdigest()}))
+
+        def expand(args, **kwargs):
+            if args[0] == 'simg2img':
+                self.assertEqual(args[1].read_bytes(), b'sparse')
+                args[2].write_bytes(self.raw.read_bytes())
+            else:
+                self.assertEqual(args, ['sha256sum', '-c', 'SHA256SUMS'])
+        self.enterContext(mock.patch.object(vanilla.subprocess, 'run', side_effect=expand))
+
+    def test_standalone_stock_without_google_or_build(self):
+        self.factory_inputs()
+        self.kit.save_return(self.root, self.target, stock=True)
+        for key in self.kit.STOCK_FILES.values():
+            (self.root / key).unlink()
+        self.kit.verify_return(self.target, stock=True)
+        self.assertEqual({p.name for p in self.target.iterdir()},
+                         {'boot.img', 'vendor_boot.img', 'super.img', 'SHA256SUMS'})
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            self.kit.save_return(self.root, self.target, stock=True)
+        with self.assertRaisesRegex(ValueError, 'contents'):
+            self.kit.verify_return(self.target)
+        self.assertFalse(self.output.exists())
+
+    def test_stock_rejects_bad_gap_without_publishing(self):
+        self.factory_inputs()
+        self.raw.write_bytes(self.data[:-1] + b'!')
+        with self.assertRaisesRegex(ValueError, 'full super'):
+            self.kit.save_return(self.root, self.target, stock=True)
+        self.assertFalse(self.target.exists())
+        self.assertEqual(set(self.root.iterdir()), {self.raw, self.root / 'stock'})
+
+    def test_stock_rejects_replaced_vendor_and_linked_inputs(self):
+        self.factory_inputs()
+        vendor = self.root / FACTORY
+        original = self.root / 'backup'
+        vendor.rename(original)
+        vendor.symlink_to(original)
+        with self.assertRaisesRegex(ValueError, 'invalid input'):
+            self.kit.save_return(self.root, self.target, stock=True)
+        vendor.unlink()
+        original.rename(vendor)
+        self.kit.save_return(self.root, self.target, stock=True)
+        (self.target / 'vendor_boot.img').write_bytes(b'VNDRBOOTpatch')
+        (self.target / 'SHA256SUMS').unlink()
+        release.sums(self.target)
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.kit.verify_return(self.target, stock=True)
+
+    def test_stock_expansion_failure_keeps_output_absent(self):
+        import subprocess
+
+        self.factory_inputs()
+        self.kit.subprocess.run.side_effect = [None, subprocess.CalledProcessError(1, 'simg2img')]
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.kit.save_return(self.root, self.target, stock=True)
+        self.assertEqual(set(self.root.iterdir()), {self.raw, self.root / 'stock'})
+
     def test_verify_and_save_once(self):
         check_super.verify(self.raw)
         self.assertFalse(self.output.exists())
@@ -223,6 +292,62 @@ class VanillaTests(unittest.TestCase):
             self.assertEqual(sha256((self.target / name).read_bytes()).hexdigest(), checksum)
         with self.assertRaisesRegex(ValueError, 'already exists'):
             self.kit.prepare(self.root, self.target)
+
+    def refresh_checksums(self):
+        (self.target / 'SHA256SUMS').unlink()
+        release.sums(self.target, release.WALLPAPERS)
+
+    def test_pair_recheck_uses_archives_and_recreates_inventory(self):
+        self.kit.prepare(self.root, self.target)
+        self.base.unlink()
+        self.archive.unlink()
+        self.inventory.side_effect = [[('browser',), ('home',)], [('store',), ('home',)]]
+        self.kit.verify_pair(self.target)
+        self.inventory.side_effect = [[('browser',)], [('store',)]]
+        with self.assertRaisesRegex(ValueError, 'manifest'):
+            self.kit.verify_pair(self.target)
+
+    def test_pair_rejects_replaced_contents_with_new_checksums(self):
+        import gzip
+
+        self.kit.prepare(self.root, self.target)
+        for name, value, error in [
+                (self.kit.ARCHIVE, gzip.compress(b'bad'), 'archive'),
+                (self.kit.RESTORE, gzip.compress(b'bad'), 'MIN-RU: wrong SHA'),
+                (self.kit.RESTORE, gzip.compress(b'old') + gzip.compress(b'x'), 'wrong size'),
+                (next(iter(release.WALLPAPERS)), b'wrong', 'wallpaper'),
+                ('manifest.json', b'{}', 'manifest')]:
+            with self.subTest(name=name, error=error):
+                path = self.target / name
+                original = path.read_bytes()
+                path.write_bytes(value)
+                self.refresh_checksums()
+                self.inventory.side_effect = [[('browser',)], [('store',)]]
+                with self.assertRaisesRegex(ValueError, error):
+                    self.kit.verify_pair(self.target)
+                path.write_bytes(original)
+
+    def test_pair_rejects_links_extra_files_and_missing_sums(self):
+        self.kit.prepare(self.root, self.target)
+        album = self.target / release.ALBUM
+        extra = album / 'unexpected.webp'
+        extra.touch()
+        with self.assertRaisesRegex(ValueError, 'contents'):
+            self.kit.verify_pair(self.target)
+        extra.unlink()
+        album.rename(self.root / 'saved')
+        album.symlink_to(self.root / 'saved')
+        with self.assertRaisesRegex(ValueError, 'contents'):
+            self.kit.verify_pair(self.target)
+        album.unlink()
+        (self.root / 'saved').rename(album)
+        sums = self.target / 'SHA256SUMS'
+        sums.write_bytes(b'')
+        with self.assertRaisesRegex(ValueError, 'checksums'):
+            self.kit.verify_pair(self.target)
+        sums.unlink()
+        with self.assertRaisesRegex(ValueError, 'contents'):
+            self.kit.verify_pair(self.target)
 
     def test_reject_swapped_base(self):
         self.base.write_bytes(b'new')

@@ -66,8 +66,16 @@ class DocsTests(unittest.TestCase):
                     public_files(root)
 
     def test_relative_links(self):
-        checked = 0
         files = public_files(ROOT)
+        self.check_links(files)
+        if FULL_CHECKOUT:
+            from tools.release import FILES, WALLPAPERS
+            patch_files = {ROOT / name for name in [*FILES, *WALLPAPERS]}
+            self.assertTrue(patch_files <= files)
+            self.check_links(patch_files)
+
+    def check_links(self, files):
+        checked = 0
         for md in sorted(path for path in files if path.suffix == '.md'):
             for target in LINK.findall(md.read_text(encoding='utf-8')):
                 if re.match(r'^[a-z][a-z0-9+.-]*:', target):
