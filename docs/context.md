@@ -6,7 +6,7 @@
 
 На текущей сборке для Xray используем обязательный [AmneziaVPN](install.md#amnezia). Установка, запуск и подключение на стенде пока не подтверждены. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
-До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). Перенос приложений и данных не завершён.
+До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). [Девять баз MIN RU](diagnostics.md#sqlite-restore) восстановлены в памяти на ПК. Проверка внешних ключей контактов выявила расхождение в схеме. Прямые проверки связей прошли. Перенос приложений и данных на Android не завершён.
 
 [Исходная Vanilla](diagnostics.md#stand-transition) сохранена. [Проверка семи APK](diagnostics.md#vanilla-resolution) относится к ней. [Тестовый образ](diagnostics.md#mindthegapps) на 166,9 МиБ больше. В нём три дополнительных APK и четыре XML. На ПК [подписали отдельную копию](diagnostics.md#mtg-avb) размером 2 641,2 МиБ. На стенде остаётся образ размером 2 600 МиБ без этой подписи. Защиту аппаратных разделов сохранили.
 
