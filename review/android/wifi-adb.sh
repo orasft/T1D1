@@ -2,10 +2,41 @@
 # One attempt per boot. Android retains control of network trust and pairing.
 set -eu
 
+inactive_port() {
+    value=$(getprop "$1") || return 1
+    case "$value" in
+        ''|0|-1) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 secure_adb() {
-    [ "$(getprop ro.adb.secure)" = 1 ] &&
+    [ "$(getenforce)" = Enforcing ] &&
+        inactive_port service.adb.tcp.port &&
+        inactive_port persist.adb.tcp.port &&
+        [ "$(getprop ro.adb.secure)" = 1 ] &&
         [ "$(getprop persist.sys.phh.adb_secure)" = 1 ] &&
         [ "$(settings get global development_settings_enabled)" = 1 ]
+}
+
+# Keep the SSID in memory. Android checks access point trust separately.
+wifi_network() {
+    status=$(cmd wifi status) || return 1
+    network=
+    while IFS= read -r line; do
+        case "$line" in
+            'Wifi is connected to "<unknown ssid>"') return 1 ;;
+            'Wifi is connected to "'?*'"')
+                [ -z "$network" ] || return 1
+                network=$line
+                ;;
+            'Wifi is connected to '*) return 1 ;;
+        esac
+    done <<EOF
+$status
+EOF
+    [ -n "$network" ] || return 1
+    printf '%s' "$network"
 }
 
 # Only armed for a request made by this process. Never retry a denial.
@@ -25,10 +56,11 @@ trap 'exit 1' HUP INT TERM
 remaining=90
 while [ "$remaining" -gt 0 ]; do
     if [ "$(getprop sys.boot_completed)" = 1 ] &&
-        cmd wifi status | grep -q '^Wifi is connected to '; then
+        initial=$(wifi_network); then
         secure_adb || exit 1
         case "$(settings get global adb_wifi_enabled)" in
             0|null)
+                inactive_port service.adb.tls.port || exit 1
                 trap cancel_request EXIT
                 settings put global adb_wifi_enabled 1
                 ;;
@@ -38,11 +70,11 @@ while [ "$remaining" -gt 0 ]; do
         for attempt in 1 2 3 4 5 6 7 8 9 10; do
             sleep 1
             secure_adb || exit 1
-            cmd wifi status | grep -q '^Wifi is connected to ' || exit 1
+            [ "$(wifi_network)" = "$initial" ] || exit 1
             [ "$(settings get global adb_wifi_enabled)" = 1 ] || exit 1
             port=$(getprop service.adb.tls.port)
             case "$port" in
-                ''|*[!0-9]*) continue ;;
+                ''|0*|*[!0-9]*|??????*) continue ;;
             esac
             if [ "$port" -gt 0 ] && [ "$port" -le 65535 ]; then
                 trap - EXIT

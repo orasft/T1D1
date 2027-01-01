@@ -16,7 +16,7 @@
 
 **На T1D1 загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live).** Без сброса заменили только `system_a`. Сверили три раздела, открыли Play Маркет и вернулись в Quickstep. Основной язык — русский. Вход и загрузку приложений не проверяли.
 
-Этот эксперимент оцениваем отдельно от Vanilla 1.0 Stable. [Обновления GmsCore и Play Маркета находятся в пользовательском разделе](docs/diagnostics.md#mtg-return). Возврат к чистой Vanilla с сохранением данных пока не проверен. [Системное OTA отключено](docs/ota.md).
+Этот эксперимент оцениваем отдельно от Vanilla 1.0 Stable. [Обновления GmsCore и Play Маркета находятся в пользовательском разделе](docs/diagnostics.md#mtg-return). [В модели на ПК](docs/diagnostics.md#migration-pc) обновления могут остаться после замены системы, а данные исчезнувших пакетов могут быть удалены. Реальный возврат с сохранением данных пока не проверен. [Системное OTA отключено](docs/ota.md).
 
 [На ПК проверены копии исходной Vanilla, MIN RU и заводской V1.04](docs/diagnostics.md#return-recheck). [Копию MindTheGapps с подписью AVB проекта](docs/diagnostics.md#mtg-avb) проверили отдельно. На планшете осталась версия без этой подписи. [Копии данных](docs/diagnostics.md#data-check) неполные. [Девять баз MIN RU восстановили на ПК](docs/diagnostics.md#sqlite-restore). Импорт на Android ещё не проверен.
 

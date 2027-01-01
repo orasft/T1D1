@@ -2,7 +2,7 @@
 
 Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC. Для [Google Play](install.md#google-play) выбран отдельный профиль MindTheGapps 14 ARM64 с [проверкой готового образа на ПК](release.md#mindthegapps).
 
-На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. Безопасный возврат с этими обновлениями пока не проверен.
+На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. [На ПК разобрали 16 сочетаний состояний обновлений](diagnostics.md#migration-pc). Реальный возврат и сохранность данных приложений не проверены.
 
 На текущей сборке [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. После отключения VPN маршрут через туннель исчез. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
@@ -16,7 +16,7 @@
 
 **Температуры.** На ПК [воспроизвели сбой подсчёта](diagnostics.md#vanilla-thermal-count) в заводском модуле. На Vanilla показание батареи доступно отдельно, температуры CPU и GPU через Android получить не удалось. Не проводить нагрузочные испытания.
 
-**Безопасность ADB.** [Проверили обе версии adbd](diagnostics.md#vanilla-adbd) в исходной Vanilla. На исходной Vanilla и на профиле MindTheGapps ro.adb.secure равно 0. [После смены загрузки](diagnostics.md#vanilla-boot2) USB снова доступен, беспроводная отладка выключена. [Три проверки таблиц TCP](diagnostics.md#vanilla-usb-listen) не выявили слушателей в контексте оболочки. В [архиве настроек исходной Vanilla](diagnostics.md#vanilla-settings) открытого ключа ПК не нашли. Не включать отладку по сети до восстановления защиты.
+**Безопасность ADB.** [Проверили обе версии adbd](diagnostics.md#vanilla-adbd) в исходной Vanilla. На исходной Vanilla и на профиле MindTheGapps ro.adb.secure равно 0. [После смены загрузки](diagnostics.md#vanilla-boot2) USB снова доступен, беспроводная отладка выключена. [Три проверки таблиц TCP](diagnostics.md#vanilla-usb-listen) не выявили слушателей в контексте оболочки. В [архиве настроек исходной Vanilla](diagnostics.md#vanilla-settings) есть [доверенная точка Wi-Fi](diagnostics.md#adb-ap), список ключей клиентов пуст. Не включать отладку по сети до восстановления защиты.
 
 [Системное OTA](ota.md) отключено. Для T1D1 нет доверенного каталога, ключей и комплекта target-files для пары сборок. Установка доступна вручную через ПК.
 
