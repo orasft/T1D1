@@ -123,3 +123,67 @@ class VanillaTests(unittest.TestCase):
         with self.assertRaises(CalledProcessError):
             self.kit.prepare(self.root, self.target)
         self.assertFalse(self.target.exists())
+
+
+class ReturnKitTests(unittest.TestCase):
+    def setUp(self):
+        import gzip
+        from hashlib import sha256
+        from unittest.mock import patch as mock
+        from tools import vanilla, release
+
+        self.kit = vanilla
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.target = self.root / 'private-min-ru'
+        self.archive = self.root / vanilla.RETURN_FILES[vanilla.RESTORE]
+        for name, value in [(vanilla.BOOT, b'ANDROID!'), (vanilla.VENDOR, b'VNDRBOOT'),
+                            (vanilla.BENCH_BOOT, b'patched'),
+                            (vanilla.RETURN_FILES[vanilla.RESTORE], gzip.compress(b'old'))]:
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            if name == vanilla.BOOT:
+                value += bytes(32) + bytes([4, 0, 0, 0])
+            path.write_bytes(value)
+            if name in (vanilla.BOOT, vanilla.VENDOR):
+                self.enterContext(mock.dict(release.LAYOUT, {name: (len(value), 0, value[:8])}))
+                self.enterContext(mock.dict(release.SUMS, {name: sha256(value).hexdigest()}))
+        self.enterContext(mock.object(vanilla, 'BENCH_SHA256', sha256(b'patched').hexdigest()))
+        self.enterContext(mock.dict(vanilla.PROFILES, {'MIN-RU': sha256(b'old').hexdigest()}))
+        self.enterContext(mock.dict(vanilla.SIZES, {'MIN-RU': 3}))
+
+    def test_return_is_standalone(self):
+        self.kit.save_return(self.root, self.target)
+        self.archive.unlink()
+        self.kit.verify_return(self.target)
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            self.kit.save_return(self.root, self.target)
+        (self.target / 'SHA256SUMS').write_text('')
+        with self.assertRaisesRegex(ValueError, 'checksums'):
+            self.kit.verify_return(self.target)
+
+    def test_reject_foreign_images_even_with_fresh_checksums(self):
+        import gzip
+        for name, value in [(self.kit.RESTORE, gzip.compress(b'new')),
+                            (self.kit.RESTORE, gzip.compress(b'old+')),
+                            (self.kit.BENCH_BOOT, (self.root / self.kit.BOOT).read_bytes()),
+                            (self.kit.BOOT, b'patched'), (self.kit.VENDOR, b'VNDRBOOt')]:
+            path = self.archive if name == self.kit.RESTORE else self.root / name
+            original = path.read_bytes()
+            with self.subTest(name=name):
+                path.write_bytes(value)
+                with self.assertRaises(ValueError):
+                    self.kit.save_return(self.root, self.target)
+                self.assertFalse(self.target.exists())
+            path.write_bytes(original)
+
+    def test_reject_links_and_missing_files(self):
+        self.kit.save_return(self.root, self.target)
+        path = self.target / self.kit.RESTORE
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'contents'):
+            self.kit.verify_return(self.target)
+        path.symlink_to(self.archive)
+        with self.assertRaisesRegex(ValueError, 'invalid file'):
+            self.kit.verify_return(self.target)

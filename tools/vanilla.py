@@ -1,7 +1,9 @@
-"""Prepare a private pair of system images for comparison. No device I/O."""
+"""Prepare private comparison and MIN RU return kits. No device I/O."""
+import argparse
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,6 +19,15 @@ from vendor2.build import digest, require
 ARCHIVE = 'lineage-21.0-20261220-UNOFFICIAL-arm64_bvN.img.gz'
 ARCHIVE_SHA256 = '466edaa14aa87b7187839ced6d656ab945e2a3ba3a9ad317eb167589889e26f1'
 BASE = 'minimal/MIN-RU-system.img'
+RESTORE = 'MIN-RU-system.img.gz'
+BENCH_BOOT = 'magisk-boot.img'
+BENCH_SHA256 = '58a6835dd0f4bdb3b6ca17d12b68e5be5121b82cb205692651cc09a285592f16'
+RETURN_FILES = {
+    'boot-stock.img': BOOT,
+    'boot-min-ru-magisk.img': BENCH_BOOT,
+    'vendor_boot.img': VENDOR,
+    RESTORE: 'private-vanilla/' + RESTORE,
+}
 SIZES = {'bvN': 2551263232, 'MIN-RU': 3155009536}
 
 
@@ -63,7 +74,7 @@ def prepare(root, target):
             after = {row[0] for row in inventory(raw)}
         before = {row[0] for row in inventory(base)}
         require(before and after, 'empty APK inventory')
-        restore = out / 'MIN-RU-system.img.gz'
+        restore = out / RESTORE
         compress_restore(base, restore)
         report = {
             'factory': EXPECTED_FACTORY, 'partition': 'system_a',
@@ -80,5 +91,57 @@ def prepare(root, target):
         out.rename(target)
 
 
+def verify_return(folder):
+    """Check the stand snapshot independently of the kit's own checksums."""
+    require(folder.is_dir() and not folder.is_symlink(), 'invalid return directory')
+    require({p.name for p in folder.iterdir()} == set(RETURN_FILES) | {'SHA256SUMS'},
+            'unexpected return kit contents')
+    for path in folder.iterdir():
+        require(path.is_file() and not path.is_symlink(), f'invalid file: {path.name}')
+    expected = []
+    for name, source in sorted(RETURN_FILES.items()):
+        path = folder / name
+        if source == BENCH_BOOT:
+            require(digest(path) == BENCH_SHA256, 'bench boot: wrong SHA-256')
+        elif name == RESTORE:
+            with gzip.open(path, 'rb') as stream:
+                actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+                require(stream.tell() == SIZES['MIN-RU'], 'MIN-RU: wrong size')
+            require(actual == PROFILES['MIN-RU'], 'MIN-RU: wrong SHA-256')
+        else:
+            check(path, source)
+        expected.append(f'{digest(path)}  {name}\n')
+    require((folder / 'SHA256SUMS').read_bytes() == ''.join(expected).encode(),
+            'invalid return checksums')
+
+
+def save_return(root, target):
+    require(not target.exists() and not target.is_symlink(), 'return kit already exists')
+    with tempfile.TemporaryDirectory(dir=target.parent) as stage:
+        out = Path(stage) / 'kit'
+        out.mkdir(mode=0o700)
+        for name, source in RETURN_FILES.items():
+            path = root / source
+            require(path.is_file() and not path.is_symlink(), f'invalid input: {source}')
+            shutil.copyfile(path, out / name)
+        sums(out)
+        verify_return(out)
+        require(not target.exists() and not target.is_symlink(), 'return kit already exists')
+        out.rename(target)
+
+
 if __name__ == '__main__':
-    prepare(ROOT, ROOT / 'private-vanilla')
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--save-min-ru', action='store_true', help='save a separate MIN RU return kit')
+    modes.add_argument('--check-min-ru', action='store_true', help='verify the existing return kit')
+    args = parser.parse_args()
+    target = ROOT / 'private-min-ru'
+    if args.save_min_ru:
+        save_return(ROOT, target)
+    elif args.check_min_ru:
+        verify_return(target)
+        print('MIN RU image checks passed. User data and device state were not checked.')
+    else:
+        prepare(ROOT, ROOT / 'private-vanilla')

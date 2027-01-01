@@ -72,7 +72,7 @@ sha256sum -c vendor2/check.sha256
 ```
 Для упаковки в чистом каталоге выбери один режим `python3 tools/release.py source` (исходники), `python3 tools/release.py verified` (с оригиналом) или `python3 tools/release.py kits` (приватные комплекты по docs/install.md).
 
-Для локального сравнения MIN RU и Vanilla используй `python3 tools/vanilla.py` по [инструкции](docs/release.md#vanilla). Нужен также aapt. Каталог `private-vanilla/` оставляй вне Git и CI. Комплект не разрешает прошивку или сброс.
+Для локального сравнения MIN RU и Vanilla используй `python3 tools/vanilla.py` по [инструкции](docs/release.md#vanilla). Нужен также aapt. Для отдельной копии образов стенда используй `python3 tools/vanilla.py --save-min-ru`, для повторной сверки — `python3 tools/vanilla.py --check-min-ru`. Каталоги `private-vanilla/` и `private-min-ru/` оставляй вне Git и CI. Данные и настройки сохраняй отдельно. Комплект не разрешает прошивку или сброс.
 
 ## Документация, публикация и границы (Boundaries)
 
