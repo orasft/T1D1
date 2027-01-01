@@ -4,7 +4,7 @@
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. Отдельно проверять стабильность сервисов после запуска и обновления.
 
-[AmneziaVPN](install.md#amnezia) обязателен для T1D1. Установка и запуск на стенде пока не подтверждены.
+На текущей сборке для Xray используем обязательный [AmneziaVPN](install.md#amnezia). Установка, запуск и подключение на стенде пока не подтверждены. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
 До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). Перенос приложений и данных не завершён.
 
