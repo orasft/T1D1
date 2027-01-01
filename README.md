@@ -103,6 +103,10 @@ python3 tools/release.py source
 
 ## Сборка и возврат
 
+[Скачать исходный патч от 2 января 2027 года](https://github.com/orasft/T1D1/releases/tag/patch-2027.01.02) · [Результаты проверки](docs/diagnostics.md#patch-20270102)
+
+Для сборки на ПК нужен собственный заводской `vendor_boot.img` версии V1.04. Образы разделов и GSI в выпуск не входят.
+
 ![Локальная сборка vendor_boot проверена по SHA-256](docs/assets/badge-build.svg)
 
 [Инструкция по установке](docs/install.md) описывает полную Google GSI. Размер раздела и порядок очистки из этой инструкции к Vanilla не применяются.

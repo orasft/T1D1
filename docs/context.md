@@ -1,5 +1,7 @@
 # T1D1 · состояние на 2 января 2027 года
 
+Опубликован [исходный патч для сборки на ПК](https://github.com/orasft/T1D1/releases/tag/patch-2027.01.02). [Проверка выпуска](diagnostics.md#patch-20270102) не меняет статус испытаний Vanilla.
+
 Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC. Для [Google Play](install.md#google-play) выбран отдельный профиль MindTheGapps 14 ARM64 с [проверкой готового образа на ПК](release.md#mindthegapps).
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. [На ПК разобрали 16 сочетаний состояний обновлений](diagnostics.md#migration-pc). Реальный возврат и сохранность данных приложений не проверены.
