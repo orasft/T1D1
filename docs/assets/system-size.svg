@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="230" viewBox="0 0 860 230" role="img" aria-labelledby="title desc">
+  <title id="title">Размеры распакованных образов системы в МиБ</title>
+  <desc id="desc">Шкала начинается с нуля. MIN RU меньше Google GSI на 48,3 МиБ. Vanilla меньше MIN RU на 575,8 МиБ.</desc>
+  <rect width="860" height="230" rx="18" fill="#10253b"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f6fbff" font-size="26">
+    <text x="26" y="42" font-weight="700">Размер system_a, МиБ</text>
+    <g fill="#283f55">
+      <rect x="202" y="70" width="480" height="24" rx="6"/>
+      <rect x="202" y="122" width="480" height="24" rx="6"/>
+      <rect x="202" y="174" width="480" height="24" rx="6"/>
+    </g>
+    <rect x="202" y="70" width="480" height="24" rx="6" fill="#98b9d5"/>
+    <rect x="202" y="122" width="472.41" height="24" rx="6" fill="#65ead1"/>
+    <rect x="202" y="174" width="382.01" height="24" rx="6" fill="#92bbff"/>
+    <text x="26" y="91">Google GSI</text>
+    <text x="26" y="143" font-weight="700" fill="#65ead1">MIN RU</text>
+    <text x="26" y="195">Vanilla</text>
+    <g text-anchor="end">
+      <text x="828" y="91">3 057,2</text>
+      <text x="828" y="143" font-weight="700" fill="#65ead1">3 008,9</text>
+      <text x="828" y="195">2 433,1</text>
+    </g>
+  </g>
+</svg>

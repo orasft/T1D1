@@ -1,0 +1,24 @@
+name: T1D1 syntax
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    if: '!github.event.deleted'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Python, Bash and C syntax
+        shell: bash
+        run: |
+          git ls-files -z -- '*.py' | xargs -0 -r python3 -m py_compile --
+          git ls-files -z -- '*.sh' | xargs -0 -r -n 1 bash -n --
+          git ls-files -z -- '*.c' | xargs -0 -r -n 1 cc -fsyntax-only

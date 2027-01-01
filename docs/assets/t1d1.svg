@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="336" viewBox="0 0 1080 336" role="img" aria-labelledby="title desc">
+  <title id="title">LineageOS 21 для Teclast T40 Air T1D1</title>
+  <desc id="desc">Неофициальный порт TrebleDroid. Иллюстрация планшета с горным пейзажем на экране.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".35">
+      <stop stop-color="#0b1c31"/><stop offset=".58" stop-color="#10334a"/><stop offset="1" stop-color="#146169"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".18" y2="1">
+      <stop stop-color="#3059a2"/><stop offset=".54" stop-color="#58ccc4"/><stop offset=".8" stop-color="#fff3bc"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".94" y2=".4">
+      <stop stop-color="#cbefeb"/><stop offset=".48" stop-color="#417282"/><stop offset=".8" stop-color="#a9c5d2"/><stop offset="1" stop-color="#3d7086"/>
+    </linearGradient>
+    <clipPath id="panel"><rect width="1080" height="336" rx="26"/></clipPath>
+    <clipPath id="glass"><rect width="380" height="228" rx="9"/></clipPath>
+    <path id="orbit" d="M383 378C698 335 590 48 956 -39"/>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1080" height="336" fill="url(#night)"/>
+    <g stroke="#59e6d3" opacity=".27" fill="none" stroke-width="1.5">
+      <use href="#orbit"/><use href="#orbit" x="30"/><use href="#orbit" x="60"/><use href="#orbit" x="90"/>
+      <circle cx="872" cy="95" r="272"/><circle cx="872" cy="95" r="296"/><circle cx="872" cy="95" r="320"/>
+    </g>
+    <g font-family="DejaVu Sans, sans-serif">
+      <path d="M54 68h46" stroke="#61ecd2" stroke-width="5"/>
+      <text x="117" y="76" font-size="21" font-weight="700" letter-spacing="3" fill="#74f1d8">TREBLEDROID</text>
+      <text x="49" y="162" font-size="72" font-weight="700" letter-spacing="-3" fill="#f3fbff">LineageOS <tspan fill="#74f1d8">21</tspan></text>
+      <text x="53" y="222" font-size="39" fill="#f3fbff">Teclast T40 Air <tspan font-weight="700">T1D1</tspan></text>
+      <text x="55" y="277" font-size="25" fill="#b9dbe6">Неофициальный порт</text>
+    </g>
+    <g transform="translate(639 54) rotate(-8 190 114)">
+      <rect x="-16" y="-8" width="408" height="256" rx="21" fill="#081727" opacity=".62"/>
+      <rect x="-14" y="-14" width="408" height="256" rx="19" fill="#0a1725" stroke="url(#metal)" stroke-width="3"/>
+      <circle cx="190" cy="-7" r="2.4" fill="#3c596a"/>
+      <g clip-path="url(#glass)">
+        <rect width="380" height="228" fill="url(#sky)"/>
+        <circle cx="253" cy="92" r="49" fill="#d2fff5" opacity=".18"/>
+        <circle cx="253" cy="92" r="35" fill="#fff4cc"/>
+        <path d="M0 94 52 69 143 122 199 90 253 123 310 78 380 96V228H0Z" fill="#408fa4"/>
+        <path d="M0 117 74 88 164 141 194 127 230 142 300 110 380 126V228H0Z" fill="#226285"/>
+        <path d="M0 146H380V228H0Z" fill="#59bdbf"/>
+        <path d="M212 151h82m-66 7h43m-33 10h39m-47 10h21" stroke="#eafcce" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 110Q61 121 102 146T207 172Q84 175 0 198Z" fill="#123d5c"/>
+        <path d="M380 97 338 130 317 136 295 164 273 175 198 191 0 202V228H380Z" fill="#145068"/>
+        <path d="M0 149 73 175 119 196 218 210 281 194 323 170 380 150V228H0Z" fill="#0a283f"/>
+        <path d="M155 220h70" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>

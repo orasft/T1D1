@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="470" viewBox="0 0 410 470" role="img" aria-labelledby="title">
+<title id="title">Загрузка Android</title>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="410" height="470" rx="18" fill="#10253b"/>
+<text x="20" y="35" fill="#f6fbff" font-size="23" font-weight="700">Загрузка Android</text>
+<rect x="14" y="52" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="86" fill="#8dc6ff" font-size="18" font-weight="700">1</text>
+<text x="24" y="112" fill="#bed1df" font-size="18" font-weight="400">↓</text>
+<text x="49" y="75" fill="#8dc6ff" font-size="15" font-weight="700">Загрузчик → ядро</text>
+<text x="49" y="96" fill="#f6fbff" font-size="14" font-weight="400">Слот A · заводской boot_a</text>
+<rect x="14" y="115" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="149" fill="#8dc6ff" font-size="18" font-weight="700">2</text>
+<text x="24" y="175" fill="#bed1df" font-size="18" font-weight="400">↓</text>
+<text x="49" y="138" fill="#8dc6ff" font-size="15" font-weight="700">Первый этап init</text>
+<text x="49" y="159" fill="#f6fbff" font-size="14" font-weight="400">Чтение fstab из vendor_boot_a</text>
+<rect x="14" y="178" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="212" fill="#65ead1" font-size="18" font-weight="700">3</text>
+<text x="49" y="201" fill="#65ead1" font-size="15" font-weight="700">Поиск устройств vbmeta</text>
+<text x="49" y="222" fill="#f6fbff" font-size="14" font-weight="400">vbmeta_system и vbmeta_product</text>
+<text x="20" y="260" fill="#bed1df" font-size="13" font-weight="700">МОНТИРОВАНИЕ И ЗАПУСК</text>
+<rect x="14" y="269" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="303" fill="#8dc6ff" font-size="18" font-weight="700">4</text>
+<text x="24" y="329" fill="#bed1df" font-size="18" font-weight="400">↓</text>
+<text x="49" y="292" fill="#8dc6ff" font-size="15" font-weight="700">Монтирование system</text>
+<text x="49" y="313" fill="#f6fbff" font-size="14" font-weight="400">Системный образ GSI · ext4</text>
+<rect x="14" y="332" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="366" fill="#8dc6ff" font-size="18" font-weight="700">5</text>
+<text x="24" y="392" fill="#bed1df" font-size="18" font-weight="400">↓</text>
+<text x="49" y="355" fill="#8dc6ff" font-size="15" font-weight="700">Проверка AVB и монтирование</text>
+<text x="49" y="376" fill="#f6fbff" font-size="14" font-weight="400">vendor, odm и vendor_dlkm</text>
+<rect x="14" y="395" width="382" height="57" rx="8" fill="#1a354e"/>
+<text x="24" y="429" fill="#65ead1" font-size="18" font-weight="700">6</text>
+<text x="49" y="418" fill="#65ead1" font-size="15" font-weight="700">Quickstep · ru-RU</text>
+<text x="49" y="439" fill="#f6fbff" font-size="14" font-weight="400">sys.boot_completed=1 · Enforcing</text>
+</g>
+</svg>
