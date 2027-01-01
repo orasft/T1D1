@@ -2,6 +2,15 @@
 
 Комплект предназначен только для разблокированного Teclast T40 Air T1D1, T616, ums9230_1h10, ARM64 Virtual A/B. Заводская база строго T40Air_ROW_T1D1_11-05_V1.04_20231122_user. Для испытаний Vanilla используется готовая arm64_bvN от 20.12.2026. [Заводской комплект возврата](#stock-kit) можно подготовить без GSI. Отдельный прежний комплект установки рассчитан на [Google GSI LineageOS 21 TrebleDroid](https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-pre-qpr2-td/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz/download). Не добавляйте GApps повторно.
 
+<a name="google-play"></a>
+## Google Play для LineageOS 21
+
+Для T1D1 выбран **MindTheGapps 14 ARM64** из [таблицы LineageOS для Android 14](https://wiki.lineageos.org/gapps/). Если нужен Google Play, используйте отдельный профиль на копии Vanilla. В него входят сервисы Google Play для API и уведомлений, Google Services Framework для регистрации устройства и Play Маркет для установки и обновления приложений. Рабочий стол и мастер настройки остаются штатными.
+
+[Инструкция для Poco X3 NFC](https://wiki.lineageos.org/devices/surya/install/#installing-add-ons) предусматривает установку дополнения через recovery до первого запуска LineageOS. На T1D1 у исходной GSI свободно 32,2 МиБ внутри ext4, а трём APK нужно 209,3 МиБ. Поэтому для новой копии добавляем их и четыре XML **на ПК до первой загрузки образа**. Это адаптация для T1D1. Не переносите команды recovery с Poco и не устанавливайте второй комплект GApps.
+
+Сборщик доступен в полном репозитории по инструкции в `docs/release.md`, раздел «MindTheGapps для Vanilla». В патч и установочные комплекты профиль не входит. На рабочем планшете он уже установлен в порядке разового эксперимента после настройки Vanilla. Не повторяйте установку и не сбрасывайте устройство.
+
 ## Применение патча
 
 В пустом каталоге со всеми вложениями релиза выполните первые две команды. В checkout пропустите их. Нужен Linux x86_64, Python 3.11+, curl, dpkg-deb и e2fsprogs. Скопируйте собственный извлечённый vendor_boot.img в stock/ после распаковки.

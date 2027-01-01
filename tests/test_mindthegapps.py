@@ -90,6 +90,19 @@ class MindTheGappsTests(unittest.TestCase):
         with patch.object(subprocess, 'run', return_value=result), self.assertRaises(ValueError):
             mtg.debugfs(self.src, ['bad'])
 
+    def test_check_only_accepts_reference(self):
+        self.out.write_bytes(b'wrong size')
+        with patch.object(subprocess, 'run') as run:
+            with self.assertRaisesRegex(ValueError, 'wrong image size'):
+                mtg.check_reference(self.out, self.archive)
+            with self.out.open('r+b') as stream:
+                stream.truncate(1024**2)
+            with patch.object(mtg, 'TARGET_MIB', 1), patch.dict(
+                    mtg.PROFILES, bvN=mtg.digest(self.out)):
+                with self.assertRaisesRegex(ValueError, 'image SHA-256'):
+                    mtg.check_reference(self.out, self.archive)
+            run.assert_not_called()
+
     @unittest.skipUnless(all(shutil.which(x) for x in ('mke2fs', 'e2fsck', 'resize2fs', 'debugfs')),
                          'e2fsprogs required')
     def test_ext4_round_trip(self):
@@ -105,7 +118,21 @@ class MindTheGappsTests(unittest.TestCase):
         with (patch.object(mtg, 'ZIP_SHA256', self.sha), patch.object(mtg, 'check_apk'),
               patch.dict(mtg.PROFILES, bvN=before), patch.object(mtg, 'EXT4_BYTES', 16 * 1024**2),
               patch.object(mtg, 'TARGET_MIB', 20)):
-            mtg.build(self.src, self.archive, self.out)
+            checksum = mtg.build(self.src, self.archive, self.out)
+            # A pre-existing file beside the reference must never be used for extraction.
+            sentinel = self.root / 'readback'
+            sentinel.write_bytes(b'saved')
+            with patch.dict(mtg.PROFILES, MindTheGapps=checksum):
+                self.assertEqual(mtg.check_reference(self.out, self.archive), checksum)
+            self.assertEqual(mtg.digest(self.out), checksum)
+            self.assertEqual(sentinel.read_bytes(), b'saved')
+            self.assertEqual(mtg.digest(self.archive), self.sha)
+            # Simulate a bad XML even if its enclosing image were accepted as a reference.
+            xml = '/' + mtg.XML[0]
+            mtg.debugfs(self.out, [f'set_inode_field {xml} mode 0100600'], write=True)
+            with patch.dict(mtg.PROFILES, MindTheGapps=mtg.digest(self.out)):
+                with self.assertRaisesRegex(ValueError, 'wrong metadata'):
+                    mtg.check_reference(self.out, self.archive)
         self.assertEqual(mtg.digest(self.src), before)
         self.assertEqual(mtg.debugfs(self.out, ['cat /original']), ['unchanged'])
         self.assertEqual(self.out.stat().st_size, 20 * 1024**2)

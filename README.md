@@ -10,6 +10,8 @@
 
 [Состояние стенда](docs/context.md) · [План Vanilla 1.0](docs/roadmap.md) · [Сборка](docs/release.md#build) · [Установка и возврат](docs/install.md) · [Правила для агентов](AGENTS.md)
 
+**[Поддержка Google Play](docs/install.md#google-play)** доступна в отдельном профиле LineageOS 21. При [локальной сборке](docs/release.md#mindthegapps) в копию Vanilla добавляются три приложения из MindTheGapps 14 ARM64 и четыре XML. Исходная Vanilla остаётся без Google.
+
 ## Состояние на 1 января 2027 года
 
 **На T1D1 загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live).** Без сброса заменили только `system_a`. Сверили три раздела, открыли Play Маркет и вернулись в Quickstep. Основной язык — русский. Вход и загрузку приложений не проверяли.

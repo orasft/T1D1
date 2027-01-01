@@ -1,4 +1,4 @@
-"""Build a private, unsigned ext4 test image from pinned Vanilla and MindTheGapps."""
+"""Build a private Vanilla + MindTheGapps image or verify the T1D1 reference ext4."""
 import argparse
 import os
 from pathlib import Path
@@ -80,11 +80,11 @@ def prepare(archive, work):
     return files
 
 
-def debugfs(image, commands, write=False):
+def debugfs(image, commands, write=False, cwd=None):
     image = image.resolve()
     result = subprocess.run(['debugfs', *(['-w'] if write else []), '-f', '-', image],
                             input=''.join(c + '\n' for c in commands), text=True,
-                            capture_output=True, check=True, cwd=image.parent,
+                            capture_output=True, check=True, cwd=cwd or image.parent,
                             env={**os.environ, 'LC_ALL': 'C'})
     # debugfs can return zero after a failed command.
     require(result.stderr.startswith('debugfs ') and len(result.stderr.splitlines()) == 1,
@@ -94,10 +94,14 @@ def debugfs(image, commands, write=False):
     return [p.partition('\n')[2] for p in parts]
 
 
+def apk_dirs(files):
+    return sorted({str(Path(p).parent) for p in files if p.endswith('.apk')})
+
+
 def add_files(image, work, files):
     label = work / 'label'
     label.write_bytes(LABEL)
-    dirs = sorted({str(Path(p).parent) for p in files if p.endswith('.apk')})
+    dirs = apk_dirs(files)
     commands = []
     # Only use fixed member names, with host files relative to the private workspace.
     for path in [*dirs, *files]:
@@ -108,6 +112,11 @@ def add_files(image, work, files):
                          f'set_inode_field {path} uid 0', f'set_inode_field {path} gid 0',
                          f'ea_set -f label {path} security.selinux'])
     debugfs(image, commands, write=True)
+    verify_files(image, work, files)
+
+
+def verify_files(image, work, files):
+    dirs = apk_dirs(files)
     for path in [*dirs, *files]:
         stat, = debugfs(image, [f'stat {path}'])
         mode = '0755' if path in dirs else '0644'
@@ -117,15 +126,32 @@ def add_files(image, work, files):
                 f'{path}: wrong metadata')
         if path in files:
             dest = work / 'readback'
-            debugfs(image, [f'dump {path} readback'])
+            debugfs(image, [f'dump {path} readback'], cwd=work)
             require(digest(dest) == digest(files[path]), f'{path}: wrong content')
             dest.unlink()
 
 
+def check_inputs(*paths):
+    for path in paths:
+        require(path.is_file() and not path.is_symlink(), 'expected regular input')
+
+
+def check_reference(image, archive):
+    """Recheck the known ext4 and the add-on without modifying either input."""
+    check_inputs(image, archive)
+    require(image.stat().st_size == TARGET_MIB * 1024**2, 'wrong image size')
+    checksum = digest(image)
+    require(checksum == PROFILES['MindTheGapps'], 'wrong MindTheGapps image SHA-256')
+    subprocess.run(['e2fsck', '-fn', image], check=True, capture_output=True)
+    with tempfile.TemporaryDirectory(dir=image.parent) as tmp:
+        work = Path(tmp).resolve()
+        verify_files(image, work, prepare(archive, work))
+    return checksum
+
+
 def build(source, archive, out):
     require(not out.exists() and not out.is_symlink(), 'output already exists')
-    for path in (source, archive):
-        require(path.is_file() and not path.is_symlink(), 'expected regular input')
+    check_inputs(source, archive)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         work = Path(tmp).resolve()
         files = prepare(archive, work)
@@ -149,8 +175,14 @@ def build(source, archive, out):
 if __name__ == '__main__':
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('vanilla', type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('vanilla', type=Path, nargs='?', help='original Vanilla image to copy')
+    mode.add_argument('--check', action='store_true', help='verify the existing reference image')
     args = parser.parse_args()
     require(not PRIVATE.is_symlink(), 'invalid private directory')
     output = PRIVATE / 'system.img'
-    print(build(args.vanilla, PRIVATE / ZIP, output), output.name)
+    if args.check:
+        checksum = check_reference(output, PRIVATE / ZIP)
+    else:
+        checksum = build(args.vanilla, PRIVATE / ZIP, output)
+    print(checksum, output.name)

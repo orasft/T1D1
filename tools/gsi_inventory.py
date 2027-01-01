@@ -9,6 +9,8 @@ import tempfile
 PROFILES = {
     'MIN-RU': 'bea4b425a5f405d64452f5decaa9b552f846a187abb73b4fd1863bac7126bd92',
     'bvN': '4cdc47efd462950c54c2d61f3466d9722051e80ccef2b7010e5e3a4187611065',
+    # Unsigned ext4 from the T1D1 test stand, before the separate AVB signing step.
+    'MindTheGapps': '91527eb6d97eebd3968d2072d924ed633a5adde34aa70b724b666d73636f4c23',
     'bgN': '747a2a186bd8fef3c208ca6860a3176a10e6d513779c86c017e09c71bc7c2951',
 }
 

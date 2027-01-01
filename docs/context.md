@@ -1,6 +1,6 @@
 # T1D1 · состояние на 1 января 2027 года
 
-Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC.
+Цель — Vanilla 1.0 Stable с русской локалью и штатным интерфейсом LineageOS по образцу Poco X3 NFC. Для [Google Play](install.md#google-play) выбран отдельный профиль MindTheGapps 14 ARM64 с [проверкой готового образа на ПК](release.md#mindthegapps).
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. Безопасный возврат с этими обновлениями пока не проверен.
 

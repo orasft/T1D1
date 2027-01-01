@@ -14,7 +14,9 @@
 
 ## Что есть в образах от 20.12.2026
 
-В шести каталогах приложений найдено 104 APK в Vanilla (`arm64_bvN`) и 120 в Google (`arm64_bgN-signed`). Все идентификаторы из Vanilla есть и в Google. Сравнение относится к готовым образам Andy Yan. На T1D1 загружался только второй профиль. Запуск отмечен по журналу первоначальной настройки и [проверке рабочего стола](diagnostics.md).
+В шести каталогах приложений найдено 104 APK в Vanilla (`arm64_bvN`) и 120 в Google (`arm64_bgN-signed`). Все идентификаторы из Vanilla есть и в Google. Сравнение относится к готовым образам Andy Yan. На T1D1 проверяли загрузку [исходной Vanilla](diagnostics.md#stand-transition) и [полной Google GSI](diagnostics.md#stock-boot).
+
+В [отдельном профиле Google Play](install.md#google-play) к Vanilla добавляются только `com.google.android.gms`, `com.android.vending` и `com.google.android.gsf`. [Назначение пакетов и XML](diagnostics.md#mindthegapps) проверяйте отдельно от состава полной Google GSI.
 
 | Ожидаемый компонент | Идентификатор приложения | bvN | bgN | Запуск на T1D1 и отличия |
 |---|---|---|---|---|
@@ -84,6 +86,8 @@
 umask 077
 gzip -dc lineage-21.0-20261220-UNOFFICIAL-arm64_bvN.img.gz > vanilla.img
 python3 tools/gsi_inventory.py vanilla.img > vanilla.tsv
+python3 tools/gsi_inventory.py private-mindthegapps/system.img > mindthegapps.tsv
+diff -u vanilla.tsv mindthegapps.tsv
 python3 tools/gsi_inventory.py google/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img > google.tsv
 python3 tools/gsi_inventory.py minimal/MIN-RU-system.img > min-ru.tsv
 diff -u vanilla.tsv google.tsv

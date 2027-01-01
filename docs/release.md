@@ -108,11 +108,21 @@ python3 tools/vanilla.py --check-min-ru
 В отдельном чистом клоне без образов локально выполнены shell-шаги сборки, генерация changelog и проверка вложений. Пройдены actionlint 1.7.12, bash -n и проверки структуры YAML. Удалённая загрузка приватного образа, обработка тега на GitHub, передача артефактов и создание Release не запускались. Проверка содержимого комплектов не подтверждает повторную установку или восстановление на устройстве.
 
 <a name="mindthegapps"></a>
-## MindTheGapps для Vanilla · эксперимент на ПК
+## MindTheGapps для Vanilla
 
 Только для локального анализа T1D1. Используйте исходную распакованную Vanilla Andy Yan `21.0-20261220-UNOFFICIAL-arm64_bvN` и [MindTheGapps 14.0.0 ARM64 от 03.02.2025](https://github.com/MindTheGapps/14.0.0-arm64/releases/tag/MindTheGapps-14.0.0-arm64-20250203_200051). Сохраните ZIP без переименования в приватном каталоге `private-mindthegapps/`. SHA-256 опубликован в файле .sha256sum рядом с ZIP. Суммы обоих входных файлов закреплены в [сборщике](../minimal/mindthegapps.py) и [списке GSI](../tools/gsi_inventory.py). Для MIN RU и полной Google GSI этот способ не подходит.
 
-Нужны Python 3.11+, e2fsprogs, aapt, apksigner с поддержкой SDK 34 и около 3 ГиБ свободного места сверх исходников. Вместо apksigner в PATH можно задать путь к JAR через APKSIGNER_JAR и использовать Java. В переменной VANILLA_IMG задайте путь к исходному распакованному образу.
+Для [профиля Google Play](install.md#google-play) нужны Python 3.11+, e2fsprogs, aapt и apksigner с поддержкой SDK 34. Вместо apksigner в PATH можно задать путь к JAR через APKSIGNER_JAR и использовать Java.
+
+**Если эталонный образ уже есть**, проверьте его из корня репозитория. Достаточно ZIP и файла `private-mindthegapps/system.img`. Подключать планшет не нужно.
+
+```bash
+python3 minimal/mindthegapps.py --check
+```
+
+Команда сверяет размер и SHA-256 всей [эталонной ext4](diagnostics.md#mindthegapps), запускает `e2fsck -fn` и повторяет проверку ZIP и подписей APK. Она сравнивает содержимое трёх APK и четырёх XML с подготовленными из ZIP файлами, проверяет права, владельца и метки SELinux. Временные файлы удаляются. Копия с подписью AVB и новые сборки с другой суммой эту проверку не пройдут.
+
+**Для новой сборки** понадобится около 3 ГиБ сверх исходников. В переменной VANILLA_IMG задайте путь к исходному распакованному образу. Работайте в отдельном каталоге проекта без готового `private-mindthegapps/system.img`.
 
 ```bash
 umask 077
