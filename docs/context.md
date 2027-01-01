@@ -8,7 +8,7 @@
 
 До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). Перенос приложений и данных не завершён.
 
-[Исходная Vanilla](diagnostics.md#stand-transition) сохранена. [Проверка семи APK](diagnostics.md#vanilla-resolution) относится к ней. [Тестовый образ](diagnostics.md#mindthegapps) на 166,9 МиБ больше. В нём три дополнительных APK и четыре XML. Защиту аппаратных разделов сохранили.
+[Исходная Vanilla](diagnostics.md#stand-transition) сохранена. [Проверка семи APK](diagnostics.md#vanilla-resolution) относится к ней. [Тестовый образ](diagnostics.md#mindthegapps) на 166,9 МиБ больше. В нём три дополнительных APK и четыре XML. На ПК [подписали отдельную копию](diagnostics.md#mtg-avb) размером 2 641,2 МиБ. На стенде остаётся образ размером 2 600 МиБ без этой подписи. Защиту аппаратных разделов сохранили.
 
 **До Stable** подтвердить устойчивую зарядку, температурную защиту, аутентификацию ADB и восстановление данных. Разовое разрешение на очистку использовано.
 

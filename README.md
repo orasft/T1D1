@@ -16,7 +16,7 @@
 
 Этот эксперимент оцениваем отдельно от Vanilla 1.0 Stable. [Системное OTA отключено](docs/ota.md).
 
-[Исходная Vanilla](docs/diagnostics.md#stand-transition) и MIN RU сохранены для возврата. Изменённый образ без подписи AVB остаётся приватным. [Копии данных](docs/diagnostics.md#data-check) неполные, восстановление не проверено.
+[Исходная Vanilla](docs/diagnostics.md#stand-transition) и MIN RU сохранены для возврата. На ПК проверена [копия с подписью AVB проекта](docs/diagnostics.md#mtg-avb). На планшете осталась версия без этой подписи. [Копии данных](docs/diagnostics.md#data-check) неполные, восстановление не проверено.
 
 > **Не повторяйте установку или очистку.** [Подписи пакетов различаются](docs/diagnostics.md#vanilla-signers). В [копии настроек Vanilla](docs/diagnostics.md#vanilla-settings) не нашли доверенного ключа ПК. [Автоматическое восстановление доступа](docs/diagnostics.md#trust-reset) пока не обеспечено.
 >
