@@ -15,6 +15,10 @@
 !/patch.sh
 !/verify_gsi.py
 !/manifest.sha256
+!/device/
+!/vendor/
+!/kernel/
+!/.repo/
 /docs/*
 /stock/*
 !/stock/crc16.c
@@ -64,6 +68,7 @@ __pycache__/
 !/docs/history.md
 !/docs/roadmap.md
 !/docs/audit.md
+!/docs/official-lineageos-gap.md
 !/tests/test_build.py
 !/tools/collect.sh
 !/tools/release.py

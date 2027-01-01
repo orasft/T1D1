@@ -1,0 +1,4 @@
+VENDOR_PATH := $(call my-dir)
+
+TARGET_BOARD_PLATFORM := ums512
+TARGET_BOARD_PLATFORM_GPU := mali-g52

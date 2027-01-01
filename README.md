@@ -74,6 +74,10 @@ MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше 
 | `vendor_boot_a` | Ранний поиск `vbmeta_system` и `vbmeta_product` устранил [цикл загрузки](docs/diagnostics.md#boot-loop) |
 | `vendor`, `odm`, `vendor_dlkm` | Заводские разделы с проверкой AVB |
 
+## Деревья исходников для Official LineageOS
+
+Помимо патча GSI в репозитории подготовлены каркасы стандартных деревьев LineageOS: [device/teclast/t1d1](device/teclast/t1d1), [vendor/teclast/t1d1](vendor/teclast/t1d1), [kernel/teclast/t1d1](kernel/teclast/t1d1) и [.repo/local_manifests/t1d1.xml](.repo/local_manifests/t1d1.xml). Текущие блокеры для статуса Official (inline-ядро Unisoc, блобы из `super.img`, SELinux, AVB) — в [отчёте о разрывах](docs/official-lineageos-gap.md).
+
 ## Быстрая проверка без планшета
 
 В корне репозитория на Linux x86_64 с Python 3.11+ и Bash выполните следующие команды. Для упаковки нужно 2 ГиБ свободного места. Если `dist/` уже существует, сохраните его под другим именем.

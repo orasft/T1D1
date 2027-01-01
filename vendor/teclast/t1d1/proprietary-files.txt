@@ -1,0 +1,91 @@
+# Unisoc T616 (ums512) proprietary blobs for Teclast T40 Air T1D1
+# Source: stock firmware T40Air_ROW_T1D1_11-05_V1.04_20231122_user (22.11.2023),
+# partitions vendor, odm, vendor_dlkm inside super.img.
+# Each line: <path-in-stock-image> [destination]
+
+# Display / graphics HAL and GPU libs
+vendor/bin/hw/android.hardware.graphics.composer@2.4-service
+vendor/etc/init/android.hardware.graphics.composer@2.4-service.rc
+vendor/lib64/hw/gralloc.ums512.so
+vendor/lib64/hw/vulkan.ums512.so
+vendor/lib64/libgrallocusage.so
+
+# Media / codec
+vendor/bin/hw/android.hardware.media.c2@1.2-service
+vendor/lib64/hw/android.hardware.media.c2@1.2-mediatek.so
+vendor/lib64/libcodec2*.so
+vendor/lib64/libstagefright_foundation.so
+
+# Audio
+vendor/bin/hw/android.hardware.audio@7.0-service
+vendor/lib64/hw/audio.primary.ums512.so
+vendor/lib64/libaudio*.so
+
+# Camera
+vendor/bin/hw/android.hardware.camera.provider@2.6-service
+vendor/lib64/hw/camera.ums512.so
+vendor/lib64/libcam*.so
+
+# Sensors
+vendor/bin/hw/android.hardware.sensors@2.1-service
+vendor/lib64/hw/sensors.ums512.so
+
+# Lights / vibrator / thermal
+vendor/bin/hw/android.hardware.light@2.0-service
+vendor/lib64/hw/lights.ums512.so
+vendor/bin/hw/android.hardware.vibrator@1.3-service
+vendor/lib64/hw/vibrator.ums512.so
+vendor/bin/hw/android.hardware.thermal@2.0-service
+vendor/lib64/hw/thermal.ums512.so
+
+# Wi-Fi / Bluetooth
+vendor/bin/hw/android.hardware.wifi@1.0-service
+vendor/lib64/hw/wifi.ums512.so
+vendor/etc/wifi/wpa_supplicant.conf
+vendor/etc/wifi/p2p_supplicant.conf
+vendor/bin/hw/android.hardware.bluetooth@1.1-service
+vendor/lib64/hw/bluetooth.ums512.so
+vendor/lib64/libbt-vendor.so
+vendor/etc/bluetooth
+
+# RIL / modem (Unisoc telephony stack)
+vendor/bin/hw/android.hardware.radio@1.4-service
+vendor/bin/hw/android.hardware.radio.config@1.2-service
+vendor/lib64/hw/radio.ums512.so
+vendor/lib64/libril*.so
+vendor/lib64/libtelephony*.so
+vendor/lib64/libsprd*.so
+vendor/bin/rild
+vendor/etc/rild.rc
+vendor/bin/nvitemd
+vendor/bin/engpc
+
+# DRM / keymaster / gatekeeper
+vendor/bin/hw/android.hardware.drm@1.3-service.widevine
+vendor/lib64/liboemcrypto.so
+vendor/lib64/libtee.so
+vendor/lib64/libkeymaster*.so
+vendor/lib64/hw/gatekeeper.ums512.so
+vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+vendor/bin/hw/android.hardware.keymaster@4.1-service
+
+# Health / power
+vendor/bin/hw/android.hardware.health@2.1-service
+vendor/lib64/hw/power.ums512.so
+
+# GPS
+vendor/bin/hw/android.hardware.gnss@2.1-service
+vendor/lib64/hw/gps.ums512.so
+
+# Keystore / fingerprint (if present)
+vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+vendor/lib64/hw/fingerprint.ums512.so
+
+# vendor_dlkm kernel modules (Wi-Fi/BT stack, tty-sdio)
+vendor_dlkm/etc/wifi
+vendor_dlkm/lib/modules
+
+# ODM
+odm/bin/hw
+odm/etc
+odm/lib64
