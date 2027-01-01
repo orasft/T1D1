@@ -49,6 +49,7 @@ def adb(device, *args):
 class Snapshot:
     boot: str
     ssid: str
+    bssid: str
     address: str
     port: str
 
@@ -76,6 +77,29 @@ def valid_port(value):
     return bool(re.fullmatch('[1-9][0-9]{0,4}', value)) and int(value) <= 65535
 
 
+def wifi_identity(status):
+    """Match the connected network and the single WifiInfo record on Android 14."""
+    lines = status.split('\n')
+    names = [line for line in lines if line.startswith('Wifi is connected to ')]
+    info = [line for line in lines if line.startswith('WifiInfo:')]
+    if len(names) != 1 or len(info) != 1:
+        raise Pending('Нет однозначных данных о подключении Wi-Fi.')
+    match = re.fullmatch(r'Wifi is connected to "([^\r\n]+)"', names[0])
+    if not match or match[1] == '<unknown ssid>':
+        raise Pending('Нет однозначного имени сети.')
+    ssid = match[1]
+    prefix = f'WifiInfo: SSID: "{ssid}", BSSID: '
+    if not info[0].startswith(prefix) or info[0].count(', BSSID:') != 1:
+        raise Pending('Нет однозначных данных о точке Wi-Fi.')
+    point = info[0][len(prefix):].partition(',')[0].lower()
+    if not re.fullmatch(r'(?:[0-9a-f]{2}:){5}[0-9a-f]{2}', point):
+        raise Pending('Недоступен идентификатор точки Wi-Fi.')
+    octets = bytes.fromhex(point.replace(':', ''))
+    if octets[0] & 1 or octets in (bytes(6), b'\x02' + bytes(5)):
+        raise Pending('Недопустимый идентификатор точки Wi-Fi.')
+    return ssid, point
+
+
 def read_channel(device, serial, before=None):
     boot = identify(device, serial)
 
@@ -95,11 +119,8 @@ def read_channel(device, serial, before=None):
         raise Refused('Обнаружена настройка ADB TCP без TLS.')
     if shell('settings', 'get', 'global', 'adb_wifi_enabled') != '1':
         raise Pending('Беспроводная отладка не включена.')
-    status = shell('cmd', 'wifi', 'status')
-    names = re.findall(r'^Wifi is connected to "([^\r\n]+)"$', status, re.M)
-    if len(names) != 1 or names[0] == '<unknown ssid>':
-        raise Pending('Нет однозначного имени сети.')
-    if before and names[0] != before.ssid:
+    ssid, bssid = wifi_identity(shell('cmd', 'wifi', 'status'))
+    if before and ssid != before.ssid:
         raise Refused('После загрузки выбрана другая сеть.')
     port = shell('getprop', 'service.adb.tls.port')
     if port and not valid_port(port):
@@ -112,7 +133,7 @@ def read_channel(device, serial, before=None):
         raise Refused('Недопустимый адрес Wi-Fi.')
     if shell('getprop', 'ro.serialno') != serial or shell('cat', '/proc/sys/kernel/random/boot_id') != boot:
         raise Refused('Устройство или сеанс изменились во время чтения.')
-    return Snapshot(boot, names[0], str(address), port)
+    return Snapshot(boot, ssid, bssid, str(address), port)
 
 
 def tls_service(serial, usb):
@@ -154,7 +175,7 @@ def check(serial, before=None, reconnect=None):
             reconnect(device)
     wifi = read_channel(device, serial)
     if usb != wifi or read_channel(serial, serial) != usb:
-        raise Refused('Каналы относятся к разным загрузкам, сетям или портам.')
+        raise Refused('Каналы относятся к разным загрузкам, сетям, точкам доступа или портам.')
     if tls_service(serial, usb) != (name, endpoint):
         raise Refused('Объявление ADB TLS изменилось во время проверки.')
     return usb

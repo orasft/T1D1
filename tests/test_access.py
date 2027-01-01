@@ -16,6 +16,13 @@ ADDRESS = str(ipaddress.IPv4Address(0xc0000201))  # TEST-NET-1
 NAME = 'adb-' + USB + '-example'
 SERVICE = NAME + '.' + access.TLS
 NETWORK = 'Тест с пробелами'
+AP = bytes((2, 0, 0, 0, 0, 10)).hex(':')
+OTHER_AP = bytes((2, 0, 0, 0, 0, 11)).hex(':')
+
+
+def wifi_status(network=NETWORK, point=AP):
+    return (f'Wifi is enabled\nWifi is connected to "{network}"\n'
+            f'WifiInfo: SSID: "{network}", BSSID: {point}, RSSI: -60')
 
 
 class AccessTests(unittest.TestCase):
@@ -85,7 +92,7 @@ class AccessTests(unittest.TestCase):
             'shell getprop service.adb.tcp.port': '',
             'shell getprop persist.adb.tcp.port': '-1',
             'shell settings get global adb_wifi_enabled': '1',
-            'shell cmd wifi status': f'Wifi is enabled\nWifi is connected to "{NETWORK}"',
+            'shell cmd wifi status': wifi_status(),
             'shell getprop service.adb.tls.port': self.endpoint.split(':')[1],
             'shell ip -o -4 addr show dev wlan0': f'4: wlan0 inet {ADDRESS}/24 scope global wlan0',
             'mdns services': f'List of discovered mdns services\n{NAME}\t{access.TLS}.\t{self.endpoint}',
@@ -95,9 +102,51 @@ class AccessTests(unittest.TestCase):
         log = io.StringIO()
         with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             self.assertEqual(access.main(seconds), code, log.getvalue())
-        for private in (USB, ADDRESS, NETWORK, str(UUID(int=1))):
+        for private in (USB, ADDRESS, NETWORK, AP, OTHER_AP, str(UUID(int=1))):
             self.assertNotIn(private, log.getvalue())
         return log.getvalue()
+
+    def test_incomplete_or_ambiguous_point_blocks_before_mdns(self):
+        status = wifi_status()
+        info = status.splitlines()[-1]
+        cases = [status.split('\nWifiInfo')[0], status + '\n' + info,
+                 status + ', BSSID: ' + OTHER_AP, status + '\nWifi is connected to <unknown ssid>',
+                 status.replace(NETWORK, 'other', 1), wifi_status('<unknown ssid>')]
+        for value in ('', '<none>', AP[:-1], AP + '0', AP[:-1] + 'z', bytes(6).hex(':'),
+                      bytes([2, 0, 0, 0, 0, 0]).hex(':'), bytes([1] * 6).hex(':')):
+            cases.append(wifi_status(point=value))
+        for index, value in enumerate(cases):
+            with self.subTest(index=index):
+                self.calls.clear()
+                self.overrides[USB, 'shell cmd wifi status'] = value
+                self.simulate(1)
+                self.assertNotIn((USB, 'mdns services'), self.calls)
+
+    def test_roaming_during_one_check_never_counts_as_success(self):
+        self.overrides[SERVICE, 'shell cmd wifi status'] = wifi_status(point=AP.upper())
+        self.simulate(0)
+        self.overrides[SERVICE, 'shell cmd wifi status'] = wifi_status(point=OTHER_AP)
+        self.simulate(1)
+
+    def test_roaming_before_connect_cancels_attempt(self):
+        answer = self.answer
+
+        def roam(device, action):
+            if device == self.endpoint and action == 'get-state':
+                self.overrides[USB, 'shell cmd wifi status'] = wifi_status(point=OTHER_AP)
+            return answer(device, action)
+
+        self.answer = roam
+        self.change = lambda: setattr(self, 'auto', False)
+        self.assertIn('USB изменилось', self.simulate(1, 10))
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_new_boot_can_use_another_point_on_the_same_network(self):
+        def roam():
+            for dev in (USB, SERVICE):
+                self.overrides[dev, 'shell cmd wifi status'] = wifi_status(point=OTHER_AP)
+        self.change = roam
+        self.simulate(0, 10)
 
     def test_baseline_requires_reads_on_both_channels(self):
         self.simulate(0)
@@ -256,13 +305,13 @@ class AccessTests(unittest.TestCase):
                               ('shell getprop ro.serialno', 'other'), ('shell id -u', False),
                               ('shell getprop ro.adb.secure', '0'),
                               ('shell cat /proc/sys/kernel/random/boot_id', str(UUID(int=5))),
-                              ('shell cmd wifi status', 'Wifi is connected to "other"')]:
+                              ('shell cmd wifi status', wifi_status('other'))]:
             self.overrides = {(SERVICE, action): value}
             self.simulate(1)
 
     def test_different_network_after_boot(self):
         def roam():
-            self.overrides[USB, 'shell cmd wifi status'] = 'Wifi is connected to "other"'
+            self.overrides[USB, 'shell cmd wifi status'] = wifi_status('other')
         self.change = roam
         self.simulate(1, 10)
         self.assertEqual(self.calls.count((USB, 'mdns services')), 2)  # Only the baseline.
@@ -324,3 +373,16 @@ class AccessTests(unittest.TestCase):
 
         self.answer = replace_device
         self.simulate(1)
+
+    def test_point_changes_during_final_usb_check_with_hidden_port(self):
+        self.hide_port()
+        answer = self.answer
+
+        def roam(device, action):
+            if device == SERVICE and action == 'shell cmd wifi status':
+                self.overrides[USB, action] = wifi_status(point=OTHER_AP)
+            return answer(device, action)
+
+        self.answer = roam
+        self.assertIn('точкам доступа', self.simulate(1))
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
