@@ -1,0 +1,21 @@
+android_library_import {
+    name: "T1D1LibXray",
+    aars: ["private/libXray.aar"],
+    sdk_version: "34",
+    min_sdk_version: "21",
+    extract_jni: true,
+}
+
+android_app {
+    name: "T1D1Xray",
+    manifest: "AndroidManifest.xml",
+    srcs: ["Profile.java", "Profiles.java", "SwitchTile.java", "Tunnel.java"],
+    static_libs: ["T1D1LibXray"],
+    sdk_version: "34",
+    min_sdk_version: "34",
+    target_sdk_version: "34",
+    java_version: "17",
+    compile_multilib: "64",
+    use_embedded_native_libs: true,
+    optimize: { enabled: false },
+}

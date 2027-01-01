@@ -1,0 +1,11 @@
+--- a/src/com/android/settings/vpn2/VpnSettings.java
++++ b/src/com/android/settings/vpn2/VpnSettings.java
+@@ -466,5 +466,7 @@
+             String vpnPackageName = pref.getPackageName();
+
+-            if ((!connected) || (isAdvancedVpn(mFeatureProvider, vpnPackageName, getContext())
++            if (("t1d1".equals(android.os.Build.DEVICE)
++                    && "org.teclast.t1d1.xray".equals(vpnPackageName))
++                    || (!connected) || (isAdvancedVpn(mFeatureProvider, vpnPackageName, getContext())
+                     && !mFeatureProvider.isDisconnectDialogEnabled())) {
+                 try {

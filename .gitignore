@@ -169,3 +169,17 @@ __pycache__/
 
 !/minimal/mindthegapps.py
 !/tests/test_mindthegapps.py
+
+!/device/teclast/t1d1/xray/
+/device/teclast/t1d1/xray/*
+!/device/teclast/t1d1/xray/Android.bp
+!/device/teclast/t1d1/xray/AndroidManifest.xml
+!/device/teclast/t1d1/xray/Profile.java
+!/device/teclast/t1d1/xray/Profiles.java
+!/device/teclast/t1d1/xray/SwitchTile.java
+!/device/teclast/t1d1/xray/Tunnel.java
+!/device/teclast/t1d1/xray/frameworks.patch
+!/device/teclast/t1d1/xray/settings.patch
+!/device/teclast/t1d1/xray/prepare.py
+!/tests/test_xray.py
+!/docs/xray.md

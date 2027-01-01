@@ -37,6 +37,7 @@ sha256sum -c vendor2/check.sha256
 1. Сначала проверьте, установлен ли [пакет `org.amnezia.vpn`](https://play.google.com/store/apps/details?id=org.amnezia.vpn). Если он уже есть, сохраните приложение и его настройки.
 2. Если клиента нет, скачайте [официальный APK для Android](https://amnezia.org/ru/downloads). Для T1D1 выберите `arm64-v8a`. Установка на Vanilla не требует добавления Google Play.
 3. Откройте AmneziaVPN из Quickstep и проверьте, что появился основной экран. Проверяйте подключение отдельно. Храните ключи и конфигурацию VPN только у себя.
+4. Подключите настроенный профиль Xray. В системных настройках VPN откройте параметры AmneziaVPN. Включите «Постоянная VPN», затем «Блокировать соединения без VPN». Для шторки добавьте плитку AmneziaVPN. При остановке VPN приложения должны терять доступ в интернет. Для восстановления соединения подключите VPN, сохранив оба переключателя. См. [инструкцию Amnezia](https://docs.amnezia.org/ru/documentation/instructions/killswitch/).
 
 <a name="wallpapers"></a>
 ## Обои «Космос»

@@ -1,0 +1,60 @@
+--- a/services/core/java/com/android/server/connectivity/Vpn.java
++++ b/services/core/java/com/android/server/connectivity/Vpn.java
+@@ -1076,4 +1076,20 @@
+     }
+
++    private static final String T1D1_XRAY = "org.teclast.t1d1.xray";
++
++    private boolean isT1d1Owner() {
++        return mUserId == UserHandle.USER_SYSTEM && "t1d1".equals(android.os.Build.DEVICE);
++    }
++
++    private boolean hasT1d1Provider() {
++        try {
++            ApplicationInfo app = mUserIdContext.getPackageManager()
++                    .getApplicationInfo(T1D1_XRAY, PackageManager.MATCH_SYSTEM_ONLY);
++            return app.enabled && app.isSystemApp();
++        } catch (NameNotFoundException missing) {
++            return false;
++        }
++    }
++
+     /** Load the always-on package and lockdown config from Settings. */
+     @GuardedBy("this")
+@@ -1089,4 +1105,21 @@
+             final List<String> allowedPackages = TextUtils.isEmpty(allowlistString)
+                     ? Collections.emptyList() : Arrays.asList(allowlistString.split(","));
++            if (isT1d1Owner()) {
++                final String selected = TextUtils.isEmpty(alwaysOnPackage)
++                        ? T1D1_XRAY : alwaysOnPackage;
++                // Never auto-authorize a user-installed lookalike of the built-in provider.
++                if (T1D1_XRAY.equals(selected) && !hasT1d1Provider()) {
++                    mLockdown = true;
++                    setVpnForcedLocked(true);
++                    return;
++                }
++                if (setAlwaysOnPackageInternal(selected, true, Collections.emptyList())) {
++                    saveAlwaysOnPackage();
++                } else {
++                    mLockdown = true;
++                    setVpnForcedLocked(true);
++                }
++                return;
++            }
+             setAlwaysOnPackageInternal(
+                     alwaysOnPackage, alwaysOnLockdown, allowedPackages);
+@@ -1114,5 +1147,5 @@
+                 // Do not remove the always-on setting due to the restricted ability in safe mode.
+                 // The always-on VPN can then start after the device reboots to normal mode.
+-                if (!mContext.getPackageManager().isSafeMode()) {
++                if (!isT1d1Owner() && !mContext.getPackageManager().isSafeMode()) {
+                     setAlwaysOnPackage(null, false, null);
+                 }
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -89,4 +89,4 @@
+     <!-- The default tiles to display in QuickSettings -->
+     <string name="quick_settings_tiles_default" translatable="false">
+-        internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,custom(com.android.permissioncontroller/.permission.service.v33.SafetyCenterQsTileService)
++        internet,custom(org.teclast.t1d1.xray/.SwitchTile),bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,custom(com.android.permissioncontroller/.permission.service.v33.SafetyCenterQsTileService)
+     </string>

@@ -4,7 +4,7 @@
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app. [На ПК разобрали 16 сочетаний состояний обновлений](diagnostics.md#migration-pc). Реальный возврат и сохранность данных приложений не проверены.
 
-На текущей сборке [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. После отключения VPN маршрут через туннель исчез. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
+На текущей сборке [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. [Без туннеля оба HTTPS-запроса заблокированы](diagnostics.md#vpn-lockdown). Подключение восстановлено, в шторку добавлена плитка AmneziaVPN. [Встроенный Xray](xray.md) проверен на ПК на уровне исходников, на планшете его нет.
 
 [За короткий интервал](diagnostics.md#mtg-idle) зафиксировали перезапуск gservices и ошибки поиска провайдера и службы. Уведомления GmsCore и GSF ограничены. При питании от USB за 183 с до пробуждения уровень остался на 79%.
 
