@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Название приложения сохранено. Название раздела задаёт title_activity_top_level. -->
+    <string name="app_name">TrebleDroidApp</string>
+
+    <string name="title_activity_top_level">Настройки TrebleDroid</string>
+    <string name="desc_activity_top_level">Настройки устройства</string>
+    <string name="title_activity_settings">Настройки</string>
+    <string name="remove_root">Удалить root-доступ</string>
+    <string name="remove_telephony_subsystem">Удалить подсистему телефонии</string>
+    <string name="error_dialog_title">Ошибка</string>
+    <string name="warning_dialog_title">Предупреждение</string>
+    <string name="continue_question">Продолжить?</string>
+
+    <string name="title_activity_updater">Обновление системы</string>
+    <string name="checking_update_title">Поиск обновлений</string>
+    <string name="update_found_title">Доступно обновление системы</string>
+    <string name="update_found_button">Скачать и установить</string>
+    <string name="update_not_found_title">Установлена последняя версия системы</string>
+    <string name="update_not_found_button">Проверить наличие обновлений</string>
+    <string name="downloading_update_title">Загрузка обновления системы</string>
+    <string name="preparing_update_title">Подготовка обновления системы</string>
+    <string name="applying_update_title">Установка обновления системы</string>
+    <string name="applied_update_title">Обновление установлено</string>
+    <string name="success_install_message">Обновление установлено.\nПерезагрузите устройство.</string>
+    <string name="dynamic_device_message">Устройство не поддерживает обновления по беспроводной сети (OTA).</string>
+    <string name="magisk_exists_message">Обнаружен Magisk. При обновлении Magisk может быть удалён или установка может завершиться ошибкой.</string>
+    <string name="prevent_exit_message">Обновление ещё не завершено. Если выйти сейчас, оно прервётся.\nВыйти из приложения?</string>
+    <string name="failed_download_message">Не удалось скачать обновление.\nПодробности см. в журнале.</string>
+    <string name="failed_install_message">Не удалось установить обновление.\nПодробности см. в журнале.</string>
+    <string name="update_error_message">При загрузке произошла ошибка.\nПовторите попытку позже.</string>
+    <string name="menu_delete_ota">Удалить файлы OTA</string>
+    <string name="delete_ota_message">Если продолжить, можно потерять пользовательские данные.\nЧтобы избежать этого, отмените действие, перезагрузите устройство и установите последнее обновление в режиме fastboot.\nВсё равно продолжить?</string>
+</resources>

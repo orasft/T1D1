@@ -183,3 +183,12 @@ __pycache__/
 !/device/teclast/t1d1/xray/prepare.py
 !/tests/test_xray.py
 !/docs/xray.md
+
+!/minimal/treble/
+/minimal/treble/*
+!/minimal/treble/res/
+/minimal/treble/res/*
+!/minimal/treble/res/values-ru/
+/minimal/treble/res/values-ru/*
+!/minimal/treble/res/values-ru/strings.xml
+!/tests/test_treble_ru.py

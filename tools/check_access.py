@@ -218,7 +218,7 @@ def main(seconds):
         if seconds:
             report_port(watch(serial, before, seconds))
             print('Новая загрузка. Сеть и T1D1 совпали. Чтение по USB и Wi-Fi успешно.')
-        print('Очистка данных и отказ незнакомому клиенту требуют отдельной проверки.')
+        print('Отказ незнакомому клиенту требует отдельной проверки.')
         return 0
     except (Refused, Pending) as error:
         print(str(error), file=sys.stderr)

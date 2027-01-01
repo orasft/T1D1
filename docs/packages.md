@@ -30,7 +30,7 @@
 | Eleven | `org.lineageos.eleven` | Да | Да | Не проверен |
 | Recorder | `org.lineageos.recorder` | Да | Да | Не проверен |
 | ExactCalculator | `com.android.calculator2` | Да | Да | Не проверен |
-| Seedvault | `com.stevesoltys.seedvault` | Да | Да | Восстановление не проверено |
+| Seedvault | `com.stevesoltys.seedvault` | Да | Да | Штатное приложение |
 | Aperture | `org.lineageos.aperture` | Да | Да | Съёмка не проверена |
 | AudioFX | `org.lineageos.audiofx` | Да | Да | Эффекты не проверены |
 | Телефон | `com.android.dialer` | Да | Да | Не проверен |
@@ -76,7 +76,7 @@
 | Фото и видео через content | Glimpse с `image/*` и `video/*` | Проверить ориентацию фото, воспроизведение и перемотку видео со звуком |
 | Аудио через content | Eleven с `audio/*` и application/ogg | Проверить Ogg, паузу и возобновление |
 | Визитка | ImportVCardActivity в Контактах, text/vcard и text/x-vcard | Импортировать тестовую карточку в локальный профиль, сверить поля после перезапуска |
-| Календарь через content | ImportActivity в Etar, text/calendar, application/ics и text/x-vcalendar | Проверить [ограничение при открытии ICS](diagnostics.md#etar-import) и сохранение события без аккаунта |
+| Календарь через content | ImportActivity в Etar, text/calendar, application/ics и text/x-vcalendar | Проверить [разбор ICS](diagnostics.md#migration-parsers) и сохранение события без аккаунта |
 
 ## Как повторить сверку
 
