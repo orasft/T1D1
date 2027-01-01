@@ -65,11 +65,22 @@ def parse_battery(report):
     return sample
 
 
+def counter_cycle(sample):
+    """Гипотеза для MIN RU с charge_full 7 400 000, без коррекции показаний."""
+    center = sample.level * 10
+    for permille in range(max(0, center - 5), min(1000, center + 4) + 1):
+        cycle, remainder = divmod(7_400_000 * permille, 1 << 32)
+        if remainder // 1000 == sample.counter:
+            return cycle
+    return None
+
+
 def run(count, interval):
     try:
         serial = access.target()
         initial = session(serial)
         first = None
+        cycles = set()
         for index in range(count):
             if index:
                 time.sleep(interval)
@@ -80,14 +91,19 @@ def run(count, interval):
             sample = parse_battery(access.adb(serial, 'shell', 'dumpsys', 'battery'))
             if session(serial) != initial:
                 raise access.Refused('Сменилась загрузка или USB-подключение во время чтения.')
+            cycles.add(counter_cycle(sample))
             now = time.monotonic()
             if first is None:
                 first, start = sample, now
             print(f'{now - start:.1f} с, {sample.level}%, {sample.voltage} мВ, '
                   f'{sample.temperature / 10:.1f} °C, счётчик {sample.counter}, '
                   f'статус {sample.status}', flush=True)
+        if 1 in cycles:
+            print('Возможное переполнение счётчика T1D1. Показания приведены без коррекции.')
+        delta = ('разность счётчика скрыта из-за возможного перехода через границу'
+                 if {0, 1} <= cycles else f'счётчика {sample.counter - first.counter:+d}')
         print(f'Изменение уровня {sample.level - first.level:+d} п. п., '
-              f'счётчика {sample.counter - first.counter:+d}. '
+              f'{delta}. '
               'Устойчивая зарядка от адаптера требует отдельной проверки.')
         return 0
     except (access.Refused, access.Pending) as error:

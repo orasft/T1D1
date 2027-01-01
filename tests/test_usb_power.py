@@ -25,7 +25,7 @@ REPORT = """Current Battery Service state:
 
 
 class PowerTests(unittest.TestCase):
-    def simulate(self, boots, second=REPORT, change=None, at=3):
+    def simulate(self, boots, second=REPORT, change=None, at=3, first=REPORT):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         device = root / '1-2.3'
         device.mkdir()
@@ -45,7 +45,7 @@ class PowerTests(unittest.TestCase):
             if args == ('shell', 'getprop', 'sys.boot_completed'):
                 return '1'
             self.assertEqual(args, ('shell', 'dumpsys', 'battery'))
-            return REPORT if count == 1 else second
+            return first if count == 1 else second
 
         with (patch.object(power, 'USB_DEVICES', root),
               patch.object(power.access, 'target', return_value='testTablet'),
@@ -99,6 +99,21 @@ class PowerTests(unittest.TestCase):
         status, text = self.simulate(['a'] * 4, REPORT.replace('2017232', '2017230'))
         self.assertEqual(status, 0)
         self.assertIn('счётчика -2', text)
+
+    def test_possible_wrap_in_both_directions(self):
+        low = REPORT.replace('level: 85', 'level: 58').replace('2017232', '4292000')
+        high = low.replace('4292000', '4432')
+        for first, second in ((low, high), (high, low)):
+            status, text = self.simulate(['a'] * 4, second, first=first)
+            self.assertEqual(status, 0)
+            self.assertIn('переполнение', text)
+            self.assertIn('4292000', text)
+            self.assertIn('4432', text)
+            self.assertNotIn('4287568', text)
+        for report in (low, high.replace('level: 58', 'level: 57')):
+            status, text = self.simulate(['a'] * 4, report, first=report)
+            self.assertEqual(status, 0)
+            self.assertNotIn('переполнение', text)
 
     def test_interruptions(self):
         for boots in (['a', 'a', 'b'], ['a', 'a', 'a', 'b'],
