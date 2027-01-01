@@ -2,7 +2,7 @@
   "name": "T1D1 LineageOS Build Environment",
   "build": {
     "dockerfile": "Dockerfile",
-    "context": ".."
+    "context": "."
   },
   "remoteUser": "vscode",
   "workspaceFolder": "/workspace",
@@ -20,13 +20,13 @@
         "foxundermoon.shell-format"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "/usr/bin/python3.14",
+        "python.defaultInterpreterPath": "/usr/bin/python3",
         "python.testing.pytestEnabled": false,
         "python.testing.unittestEnabled": true,
         "python.testing.unittestArgs": [
           "-v",
           "-s",
-          ".",
+          "tests",
           "-p",
           "test_*.py"
         ],

@@ -69,8 +69,14 @@ ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd --uid $USER_UID --gid $USER_GID -m -s /bin/bash $USERNAME \
+# Ubuntu 24.04 may already ship an ubuntu user with UID/GID 1000.
+RUN if [ "$(id -u ubuntu 2>/dev/null)" = "$USER_UID" ] && [ "$(id -g ubuntu)" = "$USER_GID" ]; then \
+        groupmod --new-name "$USERNAME" ubuntu && \
+        usermod --login "$USERNAME" --home "/home/$USERNAME" --move-home ubuntu; \
+    else \
+        groupadd --gid "$USER_GID" "$USERNAME" && \
+        useradd --uid "$USER_UID" --gid "$USER_GID" -m -s /bin/bash "$USERNAME"; \
+    fi \
     && apt-get update && apt-get install -y --no-install-recommends sudo \
     && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME \

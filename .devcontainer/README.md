@@ -17,6 +17,10 @@
 | gcc/g++/make | из Ubuntu 24.04 | для stock/crc16.c |
 | e2fsprogs, jq, curl, git | из Ubuntu 24.04 | системные утилиты |
 
+VS Code использует системный `/usr/bin/python3` и ищет тесты в `tests/`. Из корня проекта запустите `python3 -m unittest discover -s tests`. При поиске из `.` unittest может завершиться успешно, пропустив все тесты.
+
+Контекст сборки Docker ограничен каталогом `.devcontainer/`. Рабочий каталог проекта подключается при запуске. Для облачной разработки используйте чистую копию репозитория без приватных файлов.
+
 Зависимости предустановлены в `/opt/t1d1-deps/root` и доступны через `PATH` и `LD_LIBRARY_PATH`.
 
 ## Использование
@@ -60,7 +64,7 @@ bash .devcontainer/build-image.sh
 | `T1D1_DEPS_ROOT` | `/opt/t1d1-deps/root` | корень распакованных пакетов |
 | `T1D1_DEPS_CACHE` | `/opt/t1d1-deps/cache` | кеш .deb файлов |
 
-## CI: улучшенное кэширование (Вариант 3)
+## Кеш зависимостей в GitHub Actions
 
 GitHub Actions workflow (`.github/workflows/release.yml`) кэширует **обе** директории:
 

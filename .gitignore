@@ -1,6 +1,8 @@
 # Only published sources are allowed. Keep logs, inputs and outputs private.
 /*
 !/.gitignore
+!/.gitattributes
+!/.editorconfig
 !/AGENTS.md
 !/README.md
 !/docs/

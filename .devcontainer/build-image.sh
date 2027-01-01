@@ -2,7 +2,7 @@
 # Build and optionally push the T1D1 devcontainer image.
 # Usage:
 #   bash .devcontainer/build-image.sh              # build locally
-#   bash .devcontainer/build-image.sh --push      # build and push to GHCR
+#   bash .devcontainer/build-image.sh TAG --push      # build and push to GHCR
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -17,7 +17,7 @@ docker build \
     --file .devcontainer/Dockerfile \
     --tag "${IMAGE_NAME}:${IMAGE_TAG}" \
     --tag "${IMAGE_NAME}:latest" \
-    .
+    .devcontainer/
 
 if [[ "${PUSH}" == "--push" ]]; then
     echo "==> Pushing ${IMAGE_NAME}:${IMAGE_TAG}"
