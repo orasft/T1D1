@@ -31,6 +31,8 @@
 
 Сценарий `review/android/wifi-adb.sh` проверяй на подменах в `tests/test_wifi_adb.py`. До установки подтверди аутентификацию по [порядку проверки](docs/diagnostics.md#wifi-boot).
 
+Для [серии показаний питания](docs/diagnostics.md#usb-power) на доверенном ПК запускай из корня `python3 -m tools.usb_power`. Проверяй на подменах в `tests/test_usb_power.py`. Не засчитывай эту серию за проверку зарядки от сетевого адаптера или авторизации ADB.
+
 Для [проверки двух каналов](docs/diagnostics.md#host-access) на доверенном ПК используй `python3 tools/check_access.py`. Для наблюдения за разрешённой сменой загрузки запусти `python3 tools/check_access.py --watch 600` до операции. Сценарий не восстанавливает сеть и ключи. В тестах `tests/test_access.py` подменяй ADB и время.
 
 ### Восстановление доступа к стенду

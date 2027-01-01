@@ -52,7 +52,7 @@ class Snapshot:
     endpoint: str
 
 
-def read_channel(device, serial, before=None):
+def identify(device, serial):
     if adb(device, 'get-state') != 'device':
         raise Pending('USB не готов.' if device == serial else 'Wi-Fi ADB не готов.')
     if adb(device, 'get-devpath').startswith('usb:') != (device == serial):
@@ -68,6 +68,15 @@ def read_channel(device, serial, before=None):
     boot = shell('cat', '/proc/sys/kernel/random/boot_id')
     if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', boot):
         raise Refused('Не удалось определить сеанс загрузки.')
+    return boot
+
+
+def read_channel(device, serial, before=None):
+    boot = identify(device, serial)
+
+    def shell(*args):
+        return adb(device, 'shell', *args)
+
     if before and boot == before.boot:
         raise Pending('Новой загрузки пока нет.')
     if shell('getprop', 'sys.boot_completed') != '1':

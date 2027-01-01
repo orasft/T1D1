@@ -162,3 +162,6 @@ __pycache__/
 /.repo/local_manifests/*
 !/.repo/local_manifests/t1d1.xml
 !/tests/test_trees.py
+
+!/tools/usb_power.py
+!/tests/test_usb_power.py
