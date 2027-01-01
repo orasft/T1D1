@@ -1,5 +1,14 @@
 # Загрузка и диагностика T1D1
 
+<a name="amnezia-live"></a>
+## 1 января 2027 · AmneziaVPN на профиле MindTheGapps
+
+На ПК сверили APK для Android 11+ и `arm64-v8a` с [выпуском 5.1.1.10](https://github.com/amnezia-vpn/amnezia-client/releases/tag/5.1.1.10). SHA-256 файла — `35a7f15db595db2c4a5adb67a5dfd9f0c5a3a84feb55c53df8feaf57139066a9`. Для API 34 apksigner подтвердил подпись v3. Через aapt проверили пакет `org.amnezia.vpn`, код версии 2195 и минимальный API 30.
+
+По привязанному USB подтвердили T1D1, Android 14 и заряд 82%. Пакета на планшете не было. Установили его для пользователя 0 в `/data/app`. По пути из `pm path` повторно посчитали SHA-256 всего APK. Сумма совпала. Системные разделы не меняли.
+
+Для `AmneziaActivity` с категорией LAUNCHER команда `am start -W` вернула статус ok, холодный запуск занял 969 мс. Через три секунды процесс работал, активность была в состоянии Resumed. Экран был заблокирован. Визуальную проверку из Quickstep и [подключение по Xray](roadmap.md#xray-amnezia) оставили открытыми.
+
 <a name="mindthegapps"></a>
 ## 1 января 2027 · MindTheGapps на копии Vanilla
 

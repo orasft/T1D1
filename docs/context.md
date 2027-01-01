@@ -4,7 +4,7 @@
 
 На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. Отдельно проверять стабильность сервисов после запуска и обновления.
 
-На текущей сборке для Xray используем обязательный [AmneziaVPN](install.md#amnezia). Установка, запуск и подключение на стенде пока не подтверждены. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
+На текущей сборке [установили AmneziaVPN 5.1.1.10](diagnostics.md#amnezia-live). Android подтвердил запуск через ADB. Открытие из Quickstep и подключение по Xray пока не проверяли. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
 До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). [Девять баз MIN RU](diagnostics.md#sqlite-restore) восстановлены в памяти на ПК. Проверка внешних ключей контактов выявила расхождение в схеме. Прямые проверки связей прошли. Перенос приложений и данных на Android не завершён.
 
