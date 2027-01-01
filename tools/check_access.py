@@ -49,7 +49,8 @@ def adb(device, *args):
 class Snapshot:
     boot: str
     ssid: str
-    endpoint: str
+    address: str
+    port: str
 
 
 def identify(device, serial):
@@ -69,6 +70,10 @@ def identify(device, serial):
     if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', boot):
         raise Refused('Не удалось определить сеанс загрузки.')
     return boot
+
+
+def valid_port(value):
+    return bool(re.fullmatch('[1-9][0-9]{0,4}', value)) and int(value) <= 65535
 
 
 def read_channel(device, serial, before=None):
@@ -97,7 +102,7 @@ def read_channel(device, serial, before=None):
     if before and names[0] != before.ssid:
         raise Refused('После загрузки выбрана другая сеть.')
     port = shell('getprop', 'service.adb.tls.port')
-    if not re.fullmatch('[1-9][0-9]{0,4}', port) or int(port) > 65535:
+    if port and not valid_port(port):
         raise Pending('Нет порта TLS.')
     addresses = re.findall(r'\binet ([0-9.]+)/', shell('ip', '-o', '-4', 'addr', 'show', 'dev', 'wlan0'))
     if len(addresses) != 1:
@@ -107,37 +112,51 @@ def read_channel(device, serial, before=None):
         raise Refused('Недопустимый адрес Wi-Fi.')
     if shell('getprop', 'ro.serialno') != serial or shell('cat', '/proc/sys/kernel/random/boot_id') != boot:
         raise Refused('Устройство или сеанс изменились во время чтения.')
-    return Snapshot(boot, names[0], f'{address}:{port}')
+    return Snapshot(boot, names[0], str(address), port)
 
 
-def service_name(serial, endpoint):
-    names = []
+def tls_service(serial, usb):
+    services = []
+    endpoints = []
     for line in adb(serial, 'mdns', 'services').splitlines():
         fields = line.split()
         if len(fields) != 3:
             continue
-        name, kind, address = fields
-        if (kind.removesuffix('.') == TLS and address == endpoint
-                and re.fullmatch(r'adb-' + re.escape(serial) + r'-[A-Za-z0-9_-]+', name)):
-            names.append(name + '.' + TLS)
-    if len(names) != 1:
+        name, kind, endpoint = fields
+        if kind.removesuffix('.') != TLS:
+            continue
+        endpoints.append(endpoint)
+        if re.fullmatch(r'adb-' + re.escape(serial) + r'-[A-Za-z0-9_-]+', name):
+            services.append((name + '.' + TLS, endpoint))
+    if len(services) != 1:
         raise Pending('Нет однозначного объявления ADB TLS для T1D1.')
-    return names[0]
+    name, endpoint = services[0]
+    if endpoints.count(endpoint) != 1:
+        raise Pending('На одном адресе и порту объявлены разные службы ADB TLS.')
+    address, _, port = endpoint.rpartition(':')
+    if address != usb.address or not valid_port(port) or (usb.port and port != usb.port):
+        raise Pending('Нет подтверждённого объявления для адреса Wi-Fi планшета.')
+    return name, endpoint
 
 
 def check(serial, before=None, reconnect=None):
     usb = read_channel(serial, serial, before)
-    name = service_name(serial, usb.endpoint)
+    name, endpoint = tls_service(serial, usb)
     device = name
     if adb(name, 'get-state') == 'absent':
-        device = usb.endpoint
+        # An mDNS record alone must never authorize a connection by address.
+        if not usb.port:
+            raise Pending('Порт TLS не виден. Ждём штатного подключения по имени службы.')
+        device = endpoint
         if before and reconnect and adb(device, 'get-state') == 'absent':
-            if read_channel(serial, serial) != usb:
+            if read_channel(serial, serial) != usb or tls_service(serial, usb) != (name, endpoint):
                 raise Refused('Состояние USB изменилось перед подключением.')
             reconnect(device)
     wifi = read_channel(device, serial)
     if usb != wifi or read_channel(serial, serial) != usb:
         raise Refused('Каналы относятся к разным загрузкам, сетям или портам.')
+    if tls_service(serial, usb) != (name, endpoint):
+        raise Refused('Объявление ADB TLS изменилось во время проверки.')
     return usb
 
 
@@ -153,24 +172,30 @@ def watch(serial, before, seconds):
 
     while time.monotonic() < end:
         try:
-            check(serial, before, reconnect)
+            current = check(serial, before, reconnect)
         except Pending as error:
             reason = str(error)
             time.sleep(min(3, max(0, end - time.monotonic())))
         else:
             if time.monotonic() <= end:
-                return
+                return current
             break
     raise Refused('Ожидание завершено. ' + reason)
+
+
+def report_port(snapshot):
+    if not snapshot.port:
+        print('Свойство порта TLS недоступно. Проверен действующий канал по имени службы.')
 
 
 def main(seconds):
     try:
         serial = target()
         before = check(serial)
+        report_port(before)
         print('Текущая загрузка. Успешное чтение по USB и Wi-Fi.', flush=True)
         if seconds:
-            watch(serial, before, seconds)
+            report_port(watch(serial, before, seconds))
             print('Новая загрузка. Сеть и T1D1 совпали. Чтение по USB и Wi-Fi успешно.')
         print('Очистка данных и отказ незнакомому клиенту требуют отдельной проверки.')
         return 0

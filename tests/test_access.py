@@ -107,6 +107,84 @@ class AccessTests(unittest.TestCase):
             self.assertIn((device, 'shell cmd wifi status'), self.calls)
         self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
 
+    def hide_port(self):
+        for device in (USB, SERVICE):
+            self.overrides[device, 'shell getprop service.adb.tls.port'] = ''
+
+    def test_hidden_port_existing_named_transport_only(self):
+        self.hide_port()
+        self.assertEqual(self.simulate(0, 10).count('Свойство порта TLS недоступно'), 2)
+        self.assertIn((SERVICE, 'shell getprop ro.serialno'), self.calls)
+        self.assertTrue(all(device in (SERVICE, USB) and not action.startswith('connect ')
+                            for device, action in self.calls))
+
+    def test_hidden_port_no_connect_even_with_known_address(self):
+        self.hide_port()
+        self.connected = True
+        self.change = lambda: setattr(self, 'auto', False)
+        self.assertIn('Порт TLS не виден', self.simulate(1, 7))
+        self.assertTrue(all(device in (SERVICE, USB) and not action.startswith('connect ')
+                            for device, action in self.calls))
+
+    def test_hidden_port_waits_for_auto_connection(self):
+        self.hide_port()
+        self.change = lambda: setattr(self, 'auto', self.now >= 6)
+        self.simulate(0, 10)
+        self.assertEqual(self.now, 6)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_hidden_port_requires_matching_unique_service(self):
+        self.hide_port()
+        row = self.answer(USB, 'mdns services').splitlines()[-1]
+        other = str(ipaddress.IPv4Address(0xc0000202))
+        for bad in ('', row.replace(ADDRESS, other), row.replace('41001', '0'),
+                    row.replace('41001', '65536'), row.replace('41001', '01'),
+                    row.replace('41001', 'x'), row.replace(USB, 'other'),
+                    row + '\n' + row.replace('41001', '42001')):
+            with self.subTest(bad=bad):
+                self.calls.clear()
+                self.overrides[USB, 'mdns services'] = bad
+                self.simulate(1)
+                self.assertTrue(all(device == USB for device, _ in self.calls))
+
+    def test_hidden_port_identity_and_security_still_required(self):
+        for action, value in [('shell getprop ro.adb.secure', '0'),
+                              ('shell getprop ro.serialno', 'other'),
+                              ('shell getprop service.adb.tls.port', '41001'),
+                              ('shell cat /proc/sys/kernel/random/boot_id', str(UUID(int=4)))]:
+            with self.subTest(action=action):
+                self.overrides = {}
+                self.hide_port()
+                self.overrides[SERVICE, action] = value
+                self.simulate(1)
+
+    def test_hidden_port_service_changed_during_read(self):
+        self.hide_port()
+        answer = self.answer
+
+        def change(device, action):
+            if device == SERVICE and action == 'shell id -u':
+                row = answer(USB, 'mdns services')
+                self.overrides[USB, 'mdns services'] = row.replace('41001', '42001')
+            return answer(device, action)
+
+        self.answer = change
+        self.assertIn('Объявление', self.simulate(1))
+
+    def test_service_changed_before_connect(self):
+        answer = self.answer
+
+        def change(device, action):
+            if device == self.endpoint and action == 'get-state':
+                self.overrides[USB, 'mdns services'] = answer(USB, 'mdns services').replace(
+                    '-example', '-changed')
+            return answer(device, action)
+
+        self.answer = change
+        self.change = lambda: setattr(self, 'auto', False)
+        self.simulate(1, 10)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
     def test_reconnect_after_boot_uses_new_port_and_rechecks_id(self):
         self.change = lambda: setattr(self, 'auto', False)
         self.assertIn('Новая загрузка', self.simulate(0, 10))
@@ -154,10 +232,17 @@ class AccessTests(unittest.TestCase):
     def test_ignore_unrelated_or_ambiguous_services(self):
         row = self.answer(USB, 'mdns services').splitlines()[-1]
         for data in (row.replace(USB, 'foreign'), row.replace('connect', 'pairing'),
-                     row.replace('41001', '41002'), row + '\n' + row, ''):
+                     row.replace('41001', '41002'), row + '\n' + row,
+                     row + '\n' + row.replace(USB, 'other'), ''):
             self.overrides = {(USB, 'mdns services'): data}
             self.simulate(1)
             self.assertTrue(all(device == USB for device, _ in self.calls))
+
+    def test_unrelated_service_on_another_port_is_ignored(self):
+        row = self.answer(USB, 'mdns services').splitlines()[-1]
+        other = row.replace(USB, 'other').replace('41001', '41002')
+        self.overrides[USB, 'mdns services'] = row + '\n' + other
+        self.simulate(0)
 
     def test_wifi_cannot_be_substituted(self):
         for action, value in [('get-state', 'offline'), ('get-devpath', 'usb:test'),
@@ -173,7 +258,7 @@ class AccessTests(unittest.TestCase):
             self.overrides[USB, 'shell cmd wifi status'] = 'Wifi is connected to "other"'
         self.change = roam
         self.simulate(1, 10)
-        self.assertEqual(self.calls.count((USB, 'mdns services')), 1)
+        self.assertEqual(self.calls.count((USB, 'mdns services')), 2)  # Only the baseline.
 
     def test_disconnect_and_return(self):
         def reconnect_usb():
