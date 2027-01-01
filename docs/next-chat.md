@@ -16,7 +16,7 @@ python3 tools/vanilla.py --check-pair private-vanilla-cosmos
 
 Установленный профиль с Google в серию запусков и 14 дней не включать. В [снимке Vanilla](diagnostics.md#vanilla-settings) нет доверенного ключа ПК. Архивы и пароли пока остаются только на рабочем носителе. Независимой копии нет. На изолированном стенде проверить возврат сети и доверия, импорт записей и [скрытие и защиту приложений Quickstep](diagnostics.md#sqlite-restore). Проверить, как фактически применяется [настройка Treble](diagnostics.md#vanilla-adbd), без открытия сетевого порта.
 
-На профиле MindTheGapps [AmneziaVPN 5.1.1.10 уже установлен](diagnostics.md#amnezia-live). После разблокировки проверить открытие из Quickstep. При наличии настроенного профиля отдельно [проверить Xray](roadmap.md#xray-amnezia). Для исходной Vanilla до начала приёмки проверить [наличие клиента](install.md#amnezia), версию и запуск заново.
+На профиле MindTheGapps [проверили запуск AmneziaVPN 5.1.1.10 из Quickstep и Xray](diagnostics.md#amnezia-live). На исходной Vanilla до начала приёмки заново проверить [наличие клиента](install.md#amnezia), версию и запуск из Quickstep. При наличии готового профиля отдельно [повторить проверку Xray](roadmap.md#xray-amnezia).
 
 Проверить стабильность GmsCore, GSF и Play Маркета, обновления, уведомления и расход в покое. Учитывать риск сбоев после добавления GApps в уже настроенную систему. Не входить в аккаунт за владельца. Сохранить исходную Vanilla и [различать результаты профилей](diagnostics.md#mindthegapps).
 

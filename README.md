@@ -45,7 +45,7 @@
 | [Vanilla](docs/diagnostics.md#vanilla) | `bvN` без Google и заменителей, со [штатными приложениями](docs/packages.md) | На ПК проверены [образ](docs/release.md#vanilla), [ресурсы и обработчики файлов](docs/packages.md#vanilla-intents). [Первый запуск подтверждён](docs/diagnostics.md#stand-transition) |
 | [Vanilla с MindTheGapps](docs/diagnostics.md#mindthegapps) | 2 600 МиБ, добавлены сервисы Google Play, Google Services Framework и Play Маркет | [Загрузка и запуск Play Маркета](docs/diagnostics.md#mtg-live) |
 
-**[AmneziaVPN](docs/install.md#amnezia) — обязательное пользовательское приложение T1D1.** На стенде [установили версию 5.1.1.10 и проверили запуск через ADB](docs/diagnostics.md#amnezia-live).
+**[AmneziaVPN](docs/install.md#amnezia) — обязательное пользовательское приложение T1D1.** На стенде [открыли версию 5.1.1.10 из Quickstep и проверили Xray](docs/diagnostics.md#amnezia-live).
 
 [Комплект MIN RU](docs/release.md#return-min-ru) содержит сжатый `system`, исправленный `vendor_boot` и два варианта `boot` — заводской и с Magisk. [Суммы полной GSI](docs/working.sha256) относятся к отдельному установочному комплекту. Сохраняйте данные, настройки и конфигурацию модулей отдельно.
 
