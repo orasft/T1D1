@@ -6,6 +6,8 @@
 
 На текущей сборке [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. После отключения VPN маршрут через туннель исчез. [Раздел Xray в настройках LineageOS и плитка в шторке](roadmap.md#xray-native) запланированы после 1.0.
 
+[За короткий интервал](diagnostics.md#mtg-idle) зафиксировали перезапуск gservices и ошибки поиска провайдера и службы. Уведомления GmsCore и GSF ограничены. При питании от USB за 183 с до пробуждения уровень остался на 79%.
+
 **Комплекты на ПК.** [Проверены](diagnostics.md#return-recheck) `private-stock/` для V1.04, `private-min-ru/` для MIN RU и `private-vanilla-cosmos/` для сравнения с Vanilla. Старые `private-kits/restore/` и `private-vanilla/` неполные. Не брать из них образы. Все копии на одном носителе.
 
 До очистки на ПК [проверили оба комплекта возврата](diagnostics.md#offline-restore) и [часть данных MIN RU](diagnostics.md#data-check). Для Etar [подготовлены отдельные ICS](diagnostics.md#etar-import). [Девять баз MIN RU](diagnostics.md#sqlite-restore) восстановлены в памяти на ПК. Проверка внешних ключей контактов выявила расхождение в схеме. Прямые проверки связей прошли. Перенос приложений и данных на Android не завершён.

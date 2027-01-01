@@ -26,6 +26,8 @@
 
 [На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal) температура батареи доступна, защита от перегрева пока не подтверждена.
 
+На профиле Google Play [проверили процессы и разрешения уведомлений](docs/diagnostics.md#mtg-idle). У GmsCore и GSF уведомления ограничены. Доставка push и расход без USB пока не проверены.
+
 ## Интерфейс T1D1
 
 | Рабочий стол Quickstep | Настройки экрана |
