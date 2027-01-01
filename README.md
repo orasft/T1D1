@@ -55,7 +55,7 @@ MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше 
 | [Экран](docs/diagnostics.md#display-thermal) | Quickstep, 1200 × 2000, Android сообщает 56 Гц | Два окна, плавность |
 | Память и запуск | Доступ к `/data`, перезагрузка | Холодный старт, первый запуск MIN RU после очистки |
 | Wi-Fi и USB | Сеть, ADB, fastbootd | Авторизация ADB, [возврат обоих каналов](docs/diagnostics.md#host-access), MTP и OTG |
-| [Питание](docs/diagnostics.md#usb-repeat) · [повторить замер](docs/diagnostics.md#usb-power) | В двух сериях по USB уровень остался на 84%, роста счётчика не было | Зарядка от адаптера, [температурная защита](docs/diagnostics.md#thermal-static), глубокий сон без USB |
+| [Питание](docs/diagnostics.md#usb-repeat) · [повторить замер](docs/diagnostics.md#usb-power) | В двух сериях по USB уровень остался на 84%, роста счётчика не было | Зарядка от адаптера, [температурная защита](docs/diagnostics.md#thermal-runtime), глубокий сон без USB |
 | Датчики | События движения и приближения | Поворот, точность, нагрев |
 | Камеры и звук | Видны три камеры, динамик и микрофон | Съёмка, воспроизведение, запись |
 | Bluetooth и GPS | Службы запущены | Сопряжение, приём спутников |
