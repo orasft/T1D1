@@ -121,3 +121,6 @@ __pycache__/
 !/Pictures/T1D1-Cosmos/09-comet.webp
 !/Pictures/T1D1-Cosmos/10-ice.webp
 !/docs/wallpapers.md
+
+!/tools/check_access.py
+!/tests/test_access.py

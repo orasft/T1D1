@@ -1,0 +1,182 @@
+"""Проверка чтения через USB и Wi-Fi на ранее сопряжённом T1D1 в доверенной сети."""
+import argparse
+from dataclasses import dataclass
+import ipaddress
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+TLS = '_adb-tls-connect._tcp'
+
+
+class Refused(Exception):
+    """Only fixed messages may reach the console."""
+
+
+class Pending(Exception):
+    """The target transport or Android service is not ready yet."""
+
+
+def target():
+    serial = (ROOT / '.target').read_bytes().strip()
+    with (ROOT / 'session.log').open('rb') as log:
+        first = next((line.split()[0] for line in log if b'product:T40Air_ROW' in line), None)
+    if not re.fullmatch(rb'[A-Za-z0-9][A-Za-z0-9_-]{1,63}', serial) or first != serial:
+        raise Refused('Привязка T1D1 не совпала.')
+    return serial.decode('ascii')
+
+
+def adb(device, *args):
+    try:
+        result = subprocess.run(['adb', '-s', device, *args], capture_output=True,
+                                stdin=subprocess.DEVNULL, timeout=6)
+    except subprocess.TimeoutExpired:
+        raise Pending('Истекло время ответа ADB.') from None
+    if (b'unauthorized' in result.stderr or result.stdout.strip() == b'unauthorized'
+            or (args[0] == 'connect' and b'failed to authenticate' in result.stdout.lower())):
+        raise Refused('Клиент ADB не авторизован.')
+    if result.returncode:
+        if args == ('get-state',) and b'not found' in result.stderr:
+            return 'absent'
+        raise Pending('Канал ADB недоступен.')
+    return result.stdout.decode('utf-8').rstrip('\r\n')
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    boot: str
+    ssid: str
+    endpoint: str
+
+
+def read_channel(device, serial, before=None):
+    if adb(device, 'get-state') != 'device':
+        raise Pending('USB не готов.' if device == serial else 'Wi-Fi ADB не готов.')
+    if adb(device, 'get-devpath').startswith('usb:') != (device == serial):
+        raise Refused('Не подтверждён тип подключения.')
+
+    def shell(*args):
+        return adb(device, 'shell', *args)
+
+    if shell('getprop', 'ro.serialno') != serial:
+        raise Refused('Идентификатор устройства не совпал.')
+    if shell('getprop', 'ro.product.vendor.device') != 'T40Air_ROW':
+        raise Refused('Устройство не подтверждено.')
+    boot = shell('cat', '/proc/sys/kernel/random/boot_id')
+    if not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', boot):
+        raise Refused('Не удалось определить сеанс загрузки.')
+    if before and boot == before.boot:
+        raise Pending('Новой загрузки пока нет.')
+    if shell('getprop', 'sys.boot_completed') != '1':
+        raise Pending('Android загружается.')
+    if (shell('id', '-u') != '2000' or shell('getenforce') != 'Enforcing'
+            or shell('getprop', 'ro.adb.secure') != '1'
+            or shell('getprop', 'persist.sys.phh.adb_secure') != '1'):
+        raise Refused('Не подтверждены защита ADB, UID оболочки или Enforcing.')
+    if any(shell('getprop', key) not in ('', '0', '-1')
+           for key in ('service.adb.tcp.port', 'persist.adb.tcp.port')):
+        raise Refused('Обнаружена настройка ADB TCP без TLS.')
+    if shell('settings', 'get', 'global', 'adb_wifi_enabled') != '1':
+        raise Pending('Беспроводная отладка не включена.')
+    status = shell('cmd', 'wifi', 'status')
+    names = re.findall(r'^Wifi is connected to "([^\r\n]+)"$', status, re.M)
+    if len(names) != 1 or names[0] == '<unknown ssid>':
+        raise Pending('Нет однозначного имени сети.')
+    if before and names[0] != before.ssid:
+        raise Refused('После загрузки выбрана другая сеть.')
+    port = shell('getprop', 'service.adb.tls.port')
+    if not re.fullmatch('[1-9][0-9]{0,4}', port) or int(port) > 65535:
+        raise Pending('Нет порта TLS.')
+    addresses = re.findall(r'\binet ([0-9.]+)/', shell('ip', '-o', '-4', 'addr', 'show', 'dev', 'wlan0'))
+    if len(addresses) != 1:
+        raise Pending('Нет однозначного адреса Wi-Fi.')
+    address = ipaddress.IPv4Address(addresses[0])
+    if address.is_loopback or address.is_multicast or address.is_unspecified or address.is_reserved:
+        raise Refused('Недопустимый адрес Wi-Fi.')
+    if shell('getprop', 'ro.serialno') != serial or shell('cat', '/proc/sys/kernel/random/boot_id') != boot:
+        raise Refused('Устройство или сеанс изменились во время чтения.')
+    return Snapshot(boot, names[0], f'{address}:{port}')
+
+
+def service_name(serial, endpoint):
+    names = []
+    for line in adb(serial, 'mdns', 'services').splitlines():
+        fields = line.split()
+        if len(fields) != 3:
+            continue
+        name, kind, address = fields
+        if (kind.removesuffix('.') == TLS and address == endpoint
+                and re.fullmatch(r'adb-' + re.escape(serial) + r'-[A-Za-z0-9_-]+', name)):
+            names.append(name + '.' + TLS)
+    if len(names) != 1:
+        raise Pending('Нет однозначного объявления ADB TLS для T1D1.')
+    return names[0]
+
+
+def check(serial, before=None, reconnect=None):
+    usb = read_channel(serial, serial, before)
+    name = service_name(serial, usb.endpoint)
+    device = name
+    if adb(name, 'get-state') == 'absent':
+        device = usb.endpoint
+        if before and reconnect and adb(device, 'get-state') == 'absent':
+            if read_channel(serial, serial) != usb:
+                raise Refused('Состояние USB изменилось перед подключением.')
+            reconnect(device)
+    wifi = read_channel(device, serial)
+    if usb != wifi or read_channel(serial, serial) != usb:
+        raise Refused('Каналы относятся к разным загрузкам, сетям или портам.')
+    return usb
+
+
+def watch(serial, before, seconds):
+    end = time.monotonic() + seconds
+    reason = 'Нет результата.'
+    attempted = set()
+
+    def reconnect(endpoint):
+        if endpoint not in attempted and time.monotonic() < end:
+            attempted.add(endpoint)
+            adb(serial, 'connect', endpoint)
+
+    while time.monotonic() < end:
+        try:
+            check(serial, before, reconnect)
+        except Pending as error:
+            reason = str(error)
+            time.sleep(min(3, max(0, end - time.monotonic())))
+        else:
+            if time.monotonic() <= end:
+                return
+            break
+    raise Refused('Ожидание завершено. ' + reason)
+
+
+def main(seconds):
+    try:
+        serial = target()
+        before = check(serial)
+        print('Текущая загрузка. Успешное чтение по USB и Wi-Fi.', flush=True)
+        if seconds:
+            watch(serial, before, seconds)
+            print('Новая загрузка. Сеть и T1D1 совпали. Чтение по USB и Wi-Fi успешно.')
+        print('Очистка данных и отказ незнакомому клиенту требуют отдельной проверки.')
+        return 0
+    except (Refused, Pending) as error:
+        print(str(error), file=sys.stderr)
+    except (OSError, ValueError):
+        print('Ошибка локальной привязки, ADB или формата ответа.', file=sys.stderr)
+    return 1
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--watch', type=int, default=0, metavar='SECONDS',
+                        help='после исходной проверки ждать новую загрузку и проверить оба канала снова')
+    args = parser.parse_args()
+    if args.watch < 0:
+        parser.error('Недопустимое время ожидания.')
+    sys.exit(main(args.watch))

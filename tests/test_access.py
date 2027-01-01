@@ -1,0 +1,234 @@
+"""Simulate the host, Android shell and time. No real network or device."""
+import contextlib
+import io
+import ipaddress
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+from uuid import UUID
+
+from tools import check_access as access
+
+USB = 'sampleTablet'
+ADDRESS = str(ipaddress.IPv4Address(0xc0000201))  # TEST-NET-1
+NAME = 'adb-' + USB + '-example'
+SERVICE = NAME + '.' + access.TLS
+NETWORK = 'Тест с пробелами'
+
+
+class AccessTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(access, 'ROOT', root))
+        (root / '.target').write_text(USB + '\n')
+        (root / 'session.log').write_bytes(b'\xff\x00\n' + USB.encode() + b' device product:T40Air_ROW\n')
+        self.enterContext(patch.object(access.subprocess, 'run', side_effect=self.run_adb))
+        self.now = 0
+        self.enterContext(patch.object(access.time, 'monotonic', side_effect=lambda: self.now))
+        self.enterContext(patch.object(access.time, 'sleep', side_effect=self.advance))
+        self.calls = []
+        self.overrides = {}
+        self.auto = True
+        self.connected = False
+        self.accept = True
+        self.reboot = True
+        self.change = None
+
+    def advance(self, seconds):
+        self.now += seconds
+        if self.change:
+            self.change()
+
+    @property
+    def endpoint(self):
+        return ADDRESS + (':42001' if self.now and self.reboot else ':41001')
+
+    def run_adb(self, cmd, **kwargs):
+        self.assertEqual(cmd[:2], ['adb', '-s'])
+        self.assertTrue(kwargs['capture_output'])
+        self.assertIs(kwargs['stdin'], subprocess.DEVNULL)
+        self.assertGreater(kwargs['timeout'], 0)
+        device, action = cmd[2], ' '.join(cmd[3:])
+        self.assertIn(device, (USB, SERVICE, self.endpoint))
+        self.calls.append((device, action))
+        value = self.overrides.get((device, action))
+        if value is None:
+            value = self.answer(device, action)
+        if isinstance(value, Exception):
+            raise value
+        if value is False:
+            return subprocess.CompletedProcess(cmd, 1, b'', device.encode() + b' not found')
+        return subprocess.CompletedProcess(cmd, 0, (value + '\n').encode(), b'')
+
+    def answer(self, device, action):
+        if action.startswith('connect '):
+            self.assertEqual((device, action), (USB, 'connect ' + self.endpoint))
+            self.connected = self.accept
+            return 'connected' if self.connected else 'failed'
+        if device == SERVICE and not self.auto:
+            return False
+        if device == self.endpoint and not self.connected:
+            return False
+        return {
+            'get-state': 'device',
+            'get-devpath': 'usb:test' if device == USB else 'unknown',
+            'shell getprop ro.serialno': USB,
+            'shell getprop ro.product.vendor.device': 'T40Air_ROW',
+            'shell cat /proc/sys/kernel/random/boot_id': str(UUID(int=2 if self.now and self.reboot else 1)),
+            'shell getprop sys.boot_completed': '1',
+            'shell id -u': '2000',
+            'shell getenforce': 'Enforcing',
+            'shell getprop ro.adb.secure': '1',
+            'shell getprop persist.sys.phh.adb_secure': '1',
+            'shell getprop service.adb.tcp.port': '',
+            'shell getprop persist.adb.tcp.port': '-1',
+            'shell settings get global adb_wifi_enabled': '1',
+            'shell cmd wifi status': f'Wifi is enabled\nWifi is connected to "{NETWORK}"',
+            'shell getprop service.adb.tls.port': self.endpoint.split(':')[1],
+            'shell ip -o -4 addr show dev wlan0': f'4: wlan0 inet {ADDRESS}/24 scope global wlan0',
+            'mdns services': f'List of discovered mdns services\n{NAME}\t{access.TLS}.\t{self.endpoint}',
+        }[action]
+
+    def simulate(self, code, seconds=0):
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            self.assertEqual(access.main(seconds), code, log.getvalue())
+        for private in (USB, ADDRESS, NETWORK, str(UUID(int=1))):
+            self.assertNotIn(private, log.getvalue())
+        return log.getvalue()
+
+    def test_baseline_requires_reads_on_both_channels(self):
+        self.simulate(0)
+        for device in (USB, SERVICE):
+            self.assertIn((device, 'shell getprop ro.serialno'), self.calls)
+            self.assertIn((device, 'shell cat /proc/sys/kernel/random/boot_id'), self.calls)
+            self.assertIn((device, 'shell cmd wifi status'), self.calls)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_reconnect_after_boot_uses_new_port_and_rechecks_id(self):
+        self.change = lambda: setattr(self, 'auto', False)
+        self.assertIn('Новая загрузка', self.simulate(0, 10))
+        self.assertIn((USB, 'connect ' + self.endpoint), self.calls)
+        self.assertIn((self.endpoint, 'shell getprop ro.serialno'), self.calls)
+        self.assertIn((self.endpoint, 'shell id -u'), self.calls)
+
+    def test_no_retry_of_rejected_connection(self):
+        self.change = lambda: setattr(self, 'auto', False)
+        self.accept = False
+        self.simulate(1, 10)
+        self.assertEqual(self.calls.count((USB, 'connect ' + self.endpoint)), 1)
+
+    def test_no_new_boot_no_success(self):
+        self.reboot = False
+        self.assertNotIn('Новая загрузка', self.simulate(1, 7))
+        self.assertEqual(self.now, 7)
+
+    def test_target_mismatch_stops_before_adb(self):
+        (access.ROOT / '.target').write_text('foreign')
+        self.simulate(1)
+        self.assertEqual(self.calls, [])
+
+    def test_block_before_network(self):
+        for action, value in [
+            ('get-state', 'unauthorized'), ('get-devpath', 'unknown'),
+            ('shell getprop ro.serialno', 'foreign'), ('shell getprop ro.product.vendor.device', 'other'),
+            ('shell id -u', '0'), ('shell getenforce', 'Permissive'),
+            ('shell getprop ro.adb.secure', '0'), ('shell getprop persist.sys.phh.adb_secure', ''),
+            ('shell getprop service.adb.tcp.port', '5555'),
+            ('shell settings get global adb_wifi_enabled', '0'),
+            ('shell cmd wifi status', 'Wifi is not connected'),
+            ('shell getprop service.adb.tls.port', '65536'),
+            ('shell getprop service.adb.tls.port', '-1'),
+            ('shell ip -o -4 addr show dev wlan0', 'inet 999/24'),
+            ('get-state', subprocess.TimeoutExpired(USB, 6)),
+        ]:
+            with self.subTest(action=action):
+                self.calls.clear()
+                self.overrides = {(USB, action): value}
+                self.simulate(1)
+                self.assertTrue(all(device == USB for device, _ in self.calls))
+                self.assertNotIn((USB, 'mdns services'), self.calls)
+
+    def test_ignore_unrelated_or_ambiguous_services(self):
+        row = self.answer(USB, 'mdns services').splitlines()[-1]
+        for data in (row.replace(USB, 'foreign'), row.replace('connect', 'pairing'),
+                     row.replace('41001', '41002'), row + '\n' + row, ''):
+            self.overrides = {(USB, 'mdns services'): data}
+            self.simulate(1)
+            self.assertTrue(all(device == USB for device, _ in self.calls))
+
+    def test_wifi_cannot_be_substituted(self):
+        for action, value in [('get-state', 'offline'), ('get-devpath', 'usb:test'),
+                              ('shell getprop ro.serialno', 'other'), ('shell id -u', False),
+                              ('shell getprop ro.adb.secure', '0'),
+                              ('shell cat /proc/sys/kernel/random/boot_id', str(UUID(int=5))),
+                              ('shell cmd wifi status', 'Wifi is connected to "other"')]:
+            self.overrides = {(SERVICE, action): value}
+            self.simulate(1)
+
+    def test_different_network_after_boot(self):
+        def roam():
+            self.overrides[USB, 'shell cmd wifi status'] = 'Wifi is connected to "other"'
+        self.change = roam
+        self.simulate(1, 10)
+        self.assertEqual(self.calls.count((USB, 'mdns services')), 1)
+
+    def test_disconnect_and_return(self):
+        def reconnect_usb():
+            self.overrides[USB, 'get-state'] = False if self.now < 6 else 'device'
+        self.change = reconnect_usb
+        self.simulate(0, 10)
+        self.assertEqual(self.now, 6)
+
+    def test_transport_timeout_does_not_trigger_connect(self):
+        def timeout():
+            self.overrides[SERVICE, 'get-state'] = subprocess.TimeoutExpired(SERVICE, 6)
+        self.change = timeout
+        self.simulate(1, 8)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_existing_ip_transport(self):
+        self.auto = False
+        self.connected = True
+        self.simulate(0)
+        self.assertIn((self.endpoint, 'shell getprop ro.serialno'), self.calls)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_changed_tls_port_stops_before_reconnect(self):
+        answer = self.answer
+
+        def change_port(device, action):
+            if self.now and action == 'mdns services':
+                self.overrides[USB, 'shell getprop service.adb.tls.port'] = '43001'
+            return answer(device, action)
+
+        self.answer = change_port
+        self.change = lambda: setattr(self, 'auto', False)
+        self.simulate(1, 10)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_no_network_connect_during_baseline(self):
+        self.auto = False
+        self.simulate(1, 10)
+        self.assertFalse(any(action.startswith('connect ') for _, action in self.calls))
+
+    def test_authentication_failed_stops_immediately(self):
+        def rejected():
+            self.auto = False
+            self.overrides[USB, 'connect ' + self.endpoint] = 'failed to authenticate to ' + self.endpoint
+        self.change = rejected
+        self.assertIn('не авторизован', self.simulate(1, 10))
+        self.assertEqual(self.now, 3)
+
+    def test_identity_change_during_wifi_reads(self):
+        answer = self.answer
+
+        def replace_device(device, action):
+            if device == SERVICE and action == 'shell id -u':
+                self.overrides[SERVICE, 'shell getprop ro.serialno'] = 'foreign'
+            return answer(device, action)
+
+        self.answer = replace_device
+        self.simulate(1)
