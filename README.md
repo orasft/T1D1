@@ -28,7 +28,9 @@
 
 **[Автономный ZIP с microG](docs/release.md#microg-kit) проверен на ПК.** [При повторной сборке](docs/diagnostics.md#microg-zip) совпали SHA-256 образа системы и архива. Распаковка и проверка прошли без внешних образов. На ПК [сверили перевод TrebleApp](docs/diagnostics.md#microg-build), подписи и параметры ядра V1.04. Первый запуск, выдачу и отзыв root и оба каталога модулей нужно проверить на устройстве.
 
-**На планшете** загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live). После замены `system_a` без сброса сверили три раздела и открыли Play Маркет без входа. [Автономный ZIP Google Play](docs/release.md#google-kit) проверили отдельно на ПК. [Системное OTA отключено](docs/ota.md).
+**На планшете [записана система с microG](docs/diagnostics.md#microg-flash).** После одной очистки и перезапуска USB ADB отклонил неподтверждённый ключ. Обратное чтение и первый запуск ещё не подтверждены. Не повторяйте сброс.
+
+**Ранее** загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live). После замены `system_a` без сброса сверили три раздела и открыли Play Маркет без входа. [Автономный ZIP Google Play](docs/release.md#google-kit) проверили отдельно на ПК. [Системное OTA отключено](docs/ota.md).
 
 **До безопасной эксплуатации** остаются [шесть задач P0](docs/roadmap.md). Помимо комплекта нужны проверка защиты данных, замеры зарядки от адаптера, подтверждение температурной защиты и авторизации ADB, а также десять успешных запусков с microG. До подтверждения температурной защиты исключите нагрузочные тесты.
 
@@ -61,7 +63,7 @@
 | [Vanilla](docs/diagnostics.md#vanilla) | `bvN` без Google и заменителей, со [штатными приложениями](docs/packages.md) | На ПК проверены [образ](docs/release.md#vanilla), [ресурсы и обработчики файлов](docs/packages.md#vanilla-intents). [Первый запуск подтверждён](docs/diagnostics.md#stand-transition) |
 | [Vanilla с MindTheGapps](docs/diagnostics.md#mindthegapps) | 2 600 МиБ, добавлены сервисы Google Play, Google Services Framework и Play Маркет | [Загрузка и запуск Play Маркета](docs/diagnostics.md#mtg-live) |
 
-**[AmneziaVPN](docs/install.md#amnezia) — обязательное пользовательское приложение T1D1.** На стенде [открыли версию 5.1.1.10 из Quickstep и проверили Xray](docs/diagnostics.md#amnezia-live). [Без VPN проверенные запросы блокируются](docs/diagnostics.md#vpn-lockdown). [Встроенный Xray](docs/xray.md) пока доступен только в исходниках экспериментального дерева.
+**[AmneziaVPN](docs/install.md#amnezia) — обязательное пользовательское приложение T1D1.** На прежнем профиле [открыли версию 5.1.1.10 из Quickstep и проверили Xray](docs/diagnostics.md#amnezia-live). [Без VPN проверенные запросы блокируются](docs/diagnostics.md#vpn-lockdown). [Встроенный Xray](docs/xray.md) пока доступен только в исходниках экспериментального дерева.
 
 MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше MIN RU ещё на **575,8 МиБ**. При [одинаковом сжатии](docs/diagnostics.md#same-gzip) разница составляет **117,1 МиБ**. После очистки на Vanilla [сняли показания /data](docs/diagnostics.md#vanilla-boot2). Объём пользовательских данных изменился, сравнение свободного места пока некорректно.
 
