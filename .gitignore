@@ -68,6 +68,8 @@ __pycache__/
 !/docs/official-lineageos-gap.md
 !/tests/test_build.py
 !/tools/collect.sh
+!/tools/collect.py
+!/tests/test_collect.py
 !/tools/release.py
 !/tools/google_kit.py
 !/tools/pc_kit.py

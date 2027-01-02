@@ -6,25 +6,37 @@
 ![ARM64](docs/assets/badge-architecture.svg)
 ![Экспериментальный порт](docs/assets/badge-status.svg)
 
-Неофициальный порт **LineageOS для Teclast T40 Air T1D1** на Unisoc T616, ARM64 Virtual A/B. Адаптируем готовую GSI под штатные драйверы V1.04 и исправляем [first-stage fstab](vendor2/fstab) в `vendor_boot`. Цель — чистая установка с microG, Magisk и его менеджером модулей, русским интерфейсом и штатными приложениями LineageOS. Образы прошивок остаются у владельца.
+Неофициальный порт **LineageOS 21 для Teclast T40 Air T1D1** на Unisoc T616. Адаптируем готовую GSI ARM64 Virtual A/B под заводское ядро и драйверы V1.04. Цель версии 1.0 — чистая установка с microG, Magisk, LSPosed и русским интерфейсом.
 
 [Состояние стенда](docs/context.md) · [План 1.0](docs/roadmap.md) · [Сборка](docs/release.md#build) · [Установка](docs/install.md) · [Правила для агентов](AGENTS.md)
 
-**Целевой комплект ещё не готов.** На ПК [проверили русские ресурсы TrebleDroid Settings](docs/diagnostics.md#treble-ru). Подготовили 27 русских строк, включая название раздела. Перевод ещё не встроен. Установку microG и выдачу root приложению на целевой сборке ещё не проверяли.
+| [![Teclast T40 Air со стороны экрана и задней панели](https://www.teclast.com/zt/T40Air/images/ztpic/5.jpg)](https://www.teclast.com/zt/T40Air/images/ztpic/5.jpg) | [![Вид T40 Air спереди, сзади и с четырёх торцов](https://www.teclast.com/zt/T40Air/images/ztpic/3.jpg)](https://www.teclast.com/zt/T40Air/images/ztpic/3.jpg) |
+| :---: | :---: |
+| [Экран и корпус](https://www.teclast.com/zt/T40Air/images/ztpic/5.jpg) | [Камеры, кнопки и разъёмы](https://www.teclast.com/zt/T40Air/images/ztpic/3.jpg) |
+
+Изображения из [галереи производителя Teclast](https://www.teclast.com/zt/T40Air/). Снимки интерфейса с тестового планшета приведены ниже.
+
+## Минимум при максимуме
+
+Сохраняем рабочий стол Quickstep, штатные приложения LineageOS и привычные настройки. Для каждого дополнительного компонента проверяем, какую функцию он даёт и сколько места занимает.
+
+- **Совместимость приложений.** В целевом профиле используем microG без GApps и магазина. Переводим «Настройки TrebleDroid» целиком, включая диалоги.
+- **Права под контролем владельца.** [Magisk от Джона Ву (topjohnwu)](https://github.com/topjohnwu/Magisk) нужен для выдачи и отзыва root у отдельных приложений. Решение принимает владелец при запросе.
+- **Два каталога модулей.** В комплект должны входить менеджер с доступом к репозиторию модулей Magisk и [LSPosed](https://github.com/LSPosed/LSPosed) с [каталогом модулей Xposed](https://modules.lsposed.org/). Владелец сам выбирает расширения. Для LSPosed он также указывает приложения, в которых они будут работать.
 
 ## Состояние на 2 января 2027 года
 
-**На T1D1 загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live).** Без сброса заменили только `system_a`. Сверили три раздела, открыли Play Маркет и вернулись в Quickstep. Основной язык — русский. Вход и загрузку приложений не проверяли.
+**Комплект с microG ещё проходит подготовку.** Для чистой установки нужен один приватный ZIP со всеми образами. На ПК [проверили 27 русских строк TrebleDroid](docs/diagnostics.md#treble-ru). На целевой сборке предстоит проверить перевод, первый запуск, запрос и отзыв root, работу LSPosed и обоих каталогов.
 
-Для [профиля Google Play](docs/install.md#google-play) доступна [локальная сборка одного ZIP](docs/release.md#google-kit) с тремя образами для ПК. Он не входит в приёмку 1.0. [Системное OTA отключено](docs/ota.md).
+**На планшете** загрузилась LineageOS 21 с [минимальным MindTheGapps](docs/diagnostics.md#mtg-live). После замены `system_a` без сброса сверили три раздела и открыли Play Маркет без входа. [Автономный ZIP Google Play](docs/release.md#google-kit) проверили отдельно на ПК. [Системное OTA отключено](docs/ota.md).
+
+**До безопасной эксплуатации** остаются [шесть задач P0](docs/roadmap.md). Помимо комплекта нужны проверка защиты данных, замеры зарядки от адаптера, подтверждение температурной защиты и авторизации ADB, а также десять успешных запусков с microG. До подтверждения температурной защиты исключите нагрузочные тесты.
 
 Для установки одним ZIP через USB [подготовили исходники Lineage Recovery 21](docs/recovery.md) и конфигурацию T1D1. Образ recovery и ZIP для `adb sideload` ещё не собраны. Архив Google Play предназначен только для установки через ПК по прежней инструкции.
 
 **Безопасность.** На текущем профиле [обязательная проверка клиента ADB выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для диагностики используйте только доверенный USB-хост. [Проверку смены точки Wi-Fi](docs/diagnostics.md#wifi-roaming) выполнили на ПК.
 
-[На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal-ready) Android показывает готовность HAL и статус 0 даже при пустом списке температур. [Оболочка не получила доступ через su](docs/diagnostics.md#mtg-protection). Защита от перегрева пока не подтверждена.
-
-На профиле Google Play [сверили подписи и разрешения после обновлений](docs/diagnostics.md#mtg-grants). [Ошибка поиска subscribedfeeds повторилась](docs/diagnostics.md#mtg-messages). Уведомления GmsCore ограничены. Play Маркет получил разрешение на уведомления. [Показания PowerStats](docs/diagnostics.md#mtg-powerstats) непригодны для оценки расхода по компонентам. Доставка push и расход без USB пока не проверены.
+[Диагностика устройства](docs/diagnostics.md#qa-jan2) · [Ограничения Google Play](docs/diagnostics.md#mtg-grants) · [Следующие проверки](docs/next-chat.md)
 
 ## Интерфейс T1D1
 
@@ -60,7 +72,7 @@ MIN RU меньше полной GSI на **48,3 МиБ**. Vanilla меньше 
 | Подсистема | Что подтверждено | Что проверить |
 | --- | --- | --- |
 | [Экран](docs/diagnostics.md#display-thermal) | Quickstep, 1200 × 2000, Android сообщает 56 Гц | Два окна, плавность |
-| Память и запуск | Доступ к `/data`, перезагрузка | Холодный старт, первый запуск MIN RU после очистки |
+| Память и запуск | Доступ к `/data`, перезагрузка | Холодный старт и первый запуск с microG после очистки |
 | Wi-Fi и USB | Сеть, ADB, fastbootd | Авторизация ADB, [проверка обоих каналов](docs/diagnostics.md#host-access), MTP и OTG |
 | [Питание](docs/diagnostics.md#usb-repeat) · [повторить замер](docs/diagnostics.md#usb-power) | В двух сериях по USB уровень остался на 84%, роста счётчика не было | Зарядка от адаптера, [температурная защита](docs/diagnostics.md#thermal-runtime), глубокий сон без USB |
 | Датчики | События движения и приближения | Поворот, точность, нагрев |
