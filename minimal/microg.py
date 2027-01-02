@@ -34,6 +34,9 @@ APKS = {
              '89cefac0a318afa39fb3880c45c87b036c05bc1ebf02a7a715b7f8d7c26ac6e7'),
     TREBLE: ('me.phh.treble.app', PLATFORM, '4cf039d687b854a3f84e52c861bc82a2419cb14114b9fef4f05acfc7f05982fa'),
 }
+STK = '/system/app/Stk/oat/arm64/Stk.odex'
+STK_SHA256 = '927d147d1d90d5e7ccae2418ce1bae84e15d02afc330ae83832e80d4c76bb2ac'
+ENV_TIME = '1798848000'
 PROP = '/system/build.prop'
 EXT_PROP = '/system/system_ext/etc/build.prop'
 DIRS = ('/system/app/MicroGCompanion', '/system/etc/t1d1', '/system/priv-app/GmsCore',
@@ -91,6 +94,29 @@ def properties(data, primary):
     return data
 
 
+def reclaim_shared(image, block):
+    """После rm вернуть блоку оставшегося владельца до следующей записи."""
+    env = {**os.environ, 'LC_ALL': 'C', 'E2FSPROGS_FAKE_TIME': ENV_TIME}
+    check = subprocess.run(['e2fsck', '-fn', image], text=True, capture_output=True, env=env)
+    if check.returncode:
+        # Принимаем только потерю указанного бита, без других запросов исправления.
+        lines = check.stdout.splitlines()
+        differences = [line.split()[3:] for line in lines if line.startswith('Block bitmap differences:')]
+        require(check.returncode == 4 and differences == [[f'+{block}']]
+                and check.stdout.count('?') == 1 and 'Fix? no' in lines,
+                'Неожиданное состояние ext4 после удаления')
+        result = subprocess.run(['e2fsck', '-fy', image], env=env)
+        require(result.returncode == 1, 'Не удалось восстановить карту блоков')
+        subprocess.run(['e2fsck', '-fn', image], env=env, check=True)
+
+
+def check_stk(image, work):
+    path = work / 'Stk.odex'
+    debugfs(image, [f'dump {STK} {path.name}'], cwd=work)
+    require(digest(path) == STK_SHA256, 'Изменён Stk.odex')
+    path.unlink()
+
+
 def modify(image, work, files):
     for index, key in enumerate((PROP, EXT_PROP)):
         path = work / f'prop{index}'
@@ -99,11 +125,17 @@ def modify(image, work, files):
         files[key] = path
 
     (work / 'label').write_bytes(LABEL)
-    commands = ['set_current_time @1798848000']
+    commands = [f'set_current_time @{ENV_TIME}']
     for key in (PROP, EXT_PROP, TREBLE):
         commands.append(f'rm {key}')
     for suffix in ('odex', 'vdex'):
         commands.append(f'rm /system/priv-app/TrebleApp/oat/arm64/TrebleApp.{suffix}')
+    # В проверенной Vanilla один блок разделяют TrebleApp.odex и Stk.odex.
+    check_stk(image, work)
+    debugfs(image, commands, write=True, cwd=work)
+    reclaim_shared(image, 84379)
+    # e2fsck записывает фактическое время в s_lastcheck даже с E2FSPROGS_FAKE_TIME.
+    commands = [f'set_current_time @{ENV_TIME}', f'set_super_value lastcheck @{ENV_TIME}']
     for index, key in enumerate([*DIRS, *sorted(files)]):
         if key in DIRS:
             commands.append(f'mkdir {key}')
@@ -117,6 +149,7 @@ def modify(image, work, files):
                          f'set_inode_field {key} uid 0', f'set_inode_field {key} gid 0',
                          f'ea_set -f label {key} security.selinux'])
     debugfs(image, commands, write=True, cwd=work)
+    check_stk(image, work)
     for key in [*DIRS, *files]:
         mode = '0755' if key in DIRS else '0600' if key == PROP else '0644'
         stat, = debugfs(image, [f'stat {key}'])
@@ -138,7 +171,7 @@ def populate(image, work, files):
     with image.open('r+b') as stream:
         stream.truncate(EXT4_BYTES)
     subprocess.run(['resize2fs', image, f'{TARGET_MIB}M'], check=True,
-                   env={**os.environ, 'E2FSPROGS_FAKE_TIME': '1798848000'})
+                   env={**os.environ, 'E2FSPROGS_FAKE_TIME': ENV_TIME})
     modify(image, work, files)
     subprocess.run(['e2fsck', '-fn', image], check=True)
     require(image.stat().st_size == TARGET_MIB * 1024**2, 'Размер system.img')
@@ -162,4 +195,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('vanilla', type=Path)
     require(PRIVATE.is_dir() and not PRIVATE.is_symlink(), 'Нет каталога private-microg')
-    build(parser.parse_args().vanilla, PRIVATE / 'system.img')
+    build(parser.parse_args().vanilla, PRIVATE / 'system-r2.img')

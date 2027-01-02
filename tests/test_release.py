@@ -383,6 +383,9 @@ class MicroGKitTests(GoogleKitTests):
         with zipfile.ZipFile(repeat) as archive:
             manifest = json.loads(archive.read('manifest.json'))
             self.assertEqual(manifest['profile'], 'microG')
+            self.assertEqual(manifest['kit_revision'], 'R2')
+            self.assertIn(self.kit.NAME, archive.read('INSTALL.md').decode())
+            self.assertIn('R2', archive.read('RELEASE.md').decode())
             self.assertFalse(manifest['ota'])
             self.assertIn('RELEASE.md', archive.namelist())
             self.assertIn('INSTALL.md', archive.namelist())

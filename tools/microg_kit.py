@@ -12,12 +12,12 @@ from tools.release import BOOT, LAYOUT, SUMS, VENDOR, WALLPAPERS
 from tools.vanilla import BENCH_BOOT, BENCH_SHA256
 from vendor2.build import digest, require
 
-NAME = 'T1D1-LineageOS21-microG-20270102-PC.zip'
+NAME = 'T1D1-LineageOS21-microG-20270102-R2-PC.zip'
 IMAGES = {
     'images/boot.img': (BENCH_BOOT, LAYOUT[BOOT][0], BENCH_SHA256),
     'images/vendor_boot.img': (VENDOR, LAYOUT[VENDOR][0], SUMS[VENDOR]),
-    'images/system.img': ('private-microg/system.img', TARGET_MIB * 1024**2,
-                          '4e68faf087a0910e9a47673da81e45911f71a439da4aeaca7e39289b283c8c41'),
+    'images/system.img': ('private-microg/system-r2.img', TARGET_MIB * 1024**2,
+                          'cd0d62d05e7d546786ede6f7ce37545ba05bed233c212ef74f0c4127c9033d9b'),
 }
 
 
@@ -35,7 +35,7 @@ def profile():
     return dict(images=IMAGES, wallpapers=WALLPAPERS, components=COMPONENTS,
                 system='LineageOS 21 arm64_bvN 20261220 + microG 0.3.19.252432',
                 documents={'INSTALL.md': 'microg-kit.md', 'RELEASE.md': 'microg-notes.md'},
-                metadata=dict(profile='microG', locale='ru-RU', magisk='31.1',
+                metadata=dict(profile='microG', kit_revision='R2', locale='ru-RU', magisk='31.1',
                               bootloader='unlocked', avb=['vendor', 'odm', 'vendor_dlkm'],
                               packages=packages))
 

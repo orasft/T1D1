@@ -1,6 +1,8 @@
 """Проверки профиля на синтетических входах без доступа к планшету."""
 from pathlib import Path
 import hashlib
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -86,3 +88,64 @@ pm() {
                                     capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(result.stdout, b'')
+
+
+@unittest.skipUnless(all(shutil.which(x) for x in ('mke2fs', 'e2fsck', 'debugfs')),
+                     'Нужны утилиты e2fsprogs')
+class SharedBlocksTests(unittest.TestCase):
+    def test_repair_before_adding_files(self):
+        with tempfile.TemporaryDirectory() as work:
+            def command(*args, expected=0):
+                result = subprocess.run(args, cwd=work, capture_output=True, text=True,
+                                        env={**os.environ, 'LC_ALL': 'C',
+                                             'E2FSPROGS_FAKE_TIME': microg.ENV_TIME})
+                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                return result.stdout.strip()
+
+            def debug(request, *, write=False):
+                flags = ['-w'] if write else []
+                return command('debugfs', *flags, '-R', request, 'test.img')
+
+            def check_file():
+                self.assertEqual(debug('blocks /keep'), block)
+                self.assertIn('marked in use', debug('testb ' + block))
+                debug('dump /keep readback')
+                self.assertEqual((root / 'readback').read_bytes(), payload)
+                (root / 'readback').unlink()
+
+            root = Path(work)
+            (root / 'files').mkdir()
+            payload = bytes(range(256)) * 16
+            for name in ('drop', 'keep'):
+                (root / 'files' / name).write_bytes(payload)
+            command('mke2fs', '-qt', 'ext4', '-b', '4096', '-O', '^has_journal',
+                    '-d', 'files', '-F', 'test.img', '4096')
+            block = debug('blocks /drop')
+            self.assertTrue(block.isdecimal())
+            self.assertNotEqual(block, debug('blocks /keep'))
+            debug('feature shared_blocks', write=True)
+            debug(f'bmap /keep 0 {block}', write=True)
+            # Убрать из карты прежний блок /keep, проверить исходное состояние.
+            command('e2fsck', '-fy', 'test.img', expected=1)
+            command('e2fsck', '-fn', 'test.img')
+            self.assertIn('shared_blocks', debug('stats'))
+            self.assertEqual(debug('blocks /drop'), block)
+            check_file()
+
+            debug('rm /drop', write=True)
+            self.assertIn('not in use', debug('testb ' + block))
+            finding = command('e2fsck', '-fn', 'test.img', expected=4)
+            self.assertRegex(finding, rf'Block bitmap differences:\s+\+{block}\b')
+            with self.assertRaisesRegex(ValueError, 'ext4'):
+                microg.reclaim_shared(root / 'test.img', int(block) + 1)
+            self.assertIn('not in use', debug('testb ' + block))
+            microg.reclaim_shared(root / 'test.img', int(block))
+            command('e2fsck', '-fn', 'test.img')
+            check_file()
+
+            (root / 'new').write_bytes(b'x' * 4096)
+            debug('write new /new', write=True)
+            self.assertTrue(debug('blocks /new').isdecimal())
+            self.assertNotEqual(block, debug('blocks /new'))
+            command('e2fsck', '-fn', 'test.img')
+            check_file()
