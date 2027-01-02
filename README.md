@@ -34,7 +34,7 @@
 
 Для установки одним ZIP через USB [подготовили исходники Lineage Recovery 21](docs/recovery.md) и конфигурацию T1D1. Образ recovery и ZIP для `adb sideload` ещё не собраны. Архив Google Play предназначен только для установки через ПК по прежней инструкции.
 
-**Безопасность.** При проверке MindTheGapps [обязательная проверка клиента ADB была выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для [сбора диагностики](docs/diagnostics.md#qa-jan2) используйте доверенный ПК с Linux. После переподключения USB начните новую серию. [Проверку смены точки Wi-Fi](docs/diagnostics.md#wifi-roaming) выполнили на ПК.
+**Безопасность.** При проверке MindTheGapps [обязательная проверка клиента ADB была выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для [сбора диагностики](docs/diagnostics.md#qa-jan2) используйте доверенный ПК с Linux. После [смены регистрации USB](docs/diagnostics.md#mtg-usb-session) начните новую серию, даже если Android не перезагружался. [Проверку смены точки Wi-Fi](docs/diagnostics.md#wifi-roaming) выполнили на ПК.
 
 **Сон на профиле Google Play.** В журнале [30 пробуждений SystemUI](docs/diagnostics.md#mtg-wake) примерно через пять секунд после тайм-аута экрана. Расход в покое пока неизвестен.
 
