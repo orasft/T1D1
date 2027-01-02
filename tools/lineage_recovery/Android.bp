@@ -1,0 +1,35 @@
+// Реализация Boot Control из V1.04. Не подменять универсальным HAL.
+cc_defaults {
+    name: "t1d1_boot_defaults",
+    recovery: true,
+    compile_multilib: "64",
+    strip: { none: true },
+    shared_libs: [
+        "android.hardware.boot@1.0",
+        "android.hardware.boot@1.1",
+        "android.hardware.boot@1.2",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "vendor.sprd.hardware.boot@1.2",
+    defaults: ["t1d1_boot_defaults"],
+    srcs: ["vendor.sprd.hardware.boot@1.2.so"],
+    shared_libs: ["libcutils"],
+}
+
+cc_prebuilt_library_shared {
+    name: "t1d1_boot_hal",
+    stem: "android.hardware.boot@1.0-impl-1.2",
+    defaults: ["t1d1_boot_defaults"],
+    relative_install_path: "hw",
+    srcs: ["android.hardware.boot@1.0-impl-1.2.so"],
+    shared_libs: [
+        "libbase",
+        "libhardware",
+        "vendor.sprd.hardware.boot@1.2",
+    ],
+}

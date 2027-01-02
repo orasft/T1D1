@@ -1,5 +1,14 @@
 # Загрузка и диагностика T1D1
 
+<a name="recovery-layout"></a>
+## 2 января 2027 · Разметка Lineage Recovery
+
+На ПК сверили заводские boot (64 МиБ) и vendor_boot (100 МиБ) V1.04 с манифестом. Оба заголовка v4, оба ramdisk сжаты legacy LZ4. В boot находятся ядро ARM64 5.4.210 и первый init. В vendor_boot один фрагмент PLATFORM размером 23 363 497 байт, DTB 122 257 байт и пустой bootconfig. Внутри найдены recovery, minadbd, update_engine_sideload, snapuserd, fastbootd и Boot Control HAL 1.2. Это заводские компоненты. Их присутствие не доказывает работоспособность Lineage Recovery.
+
+Для [подготовки recovery](recovery.md) сверили имя оборудования `ums9230_1h10` по сохранённому журналу загрузки, контроллер USB по prop.default и режим ConfigFS по заводскому init. В обычной загрузке перечислены 58 модулей, в recovery — 150. Сохранили порядок обоих списков. В recovery.fstab к проверенной first-stage fstab добавили только заводские записи misc, boot и userdata с шифрованием F2FS. Это ограничивает таблицу монтирования. Состав операций payload нужно проверять отдельно.
+
+Временное тело vendor_boot, собранное через mkbootimg с заводским ramdisk, совпало с оригиналом до границы original_image_size из AVB. Компиляцию recovery, работу USB, проверку подписей на устройстве, форматирование и установку не выполняли.
+
 <a name="google-kit"></a>
 ## 2 января 2027 · Проверка автономного ZIP с Google Play
 

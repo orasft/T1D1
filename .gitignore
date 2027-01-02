@@ -127,6 +127,18 @@ __pycache__/
 !/Pictures/T1D1-Cosmos/10-ice.webp
 !/docs/wallpapers.md
 
+!/tools/recovery.py
+!/tools/lineage_recovery/
+/tools/lineage_recovery/*
+!/tools/lineage_recovery/Android.bp
+!/tools/lineage_recovery/AndroidProducts.mk
+!/tools/lineage_recovery/BoardConfig.mk
+!/tools/lineage_recovery/lineage_t1d1.mk
+!/tools/lineage_recovery/install.patch
+!/tools/lineage_recovery/t1d1.h
+!/tests/test_recovery.py
+!/docs/recovery.md
+
 !/tools/check_access.py
 !/tests/test_access.py
 !/device/

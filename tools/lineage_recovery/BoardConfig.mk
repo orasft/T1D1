@@ -1,0 +1,31 @@
+# Только для изолированного дерева Lineage Recovery 21.
+T1D1_PATH := device/teclast/t1d1
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-a
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_VARIANT := generic
+TARGET_BOARD_PLATFORM := ums9230
+TARGET_NO_BOOTLOADER := true
+TARGET_PREBUILT_KERNEL := $(T1D1_PATH)/kernel
+BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 104857600
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_BASE := 0
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(T1D1_PATH)/dtb
+BOARD_RAMDISK_USE_LZ4 := true
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+include $(T1D1_PATH)/hardware.mk
+
+TARGET_RECOVERY_FSTAB := $(T1D1_PATH)/recovery.fstab
+TARGET_USERIMAGES_USE_F2FS := true
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USES_MKE2FS := true
+BOARD_AVB_ENABLE := true
+# Не использовать резервные ключи Android. Параметры AVB зависят от загрузчика.
+include vendor/teclast/security/t1d1-avb.mk
+ifeq ($(strip $(BOARD_AVB_VENDOR_BOOT_KEY_PATH)),)
+$(error T1D1 vendor_boot signing key required)
+endif

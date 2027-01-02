@@ -1,0 +1,50 @@
+--- a/install/install.cpp
++++ b/install/install.cpp
+@@ -64,2 +64,4 @@
+
++#include "t1d1.h"
++
+ using namespace std::chrono_literals;
+@@ -109,4 +111,6 @@
+     if (eq != std::string::npos) {
+-      metadata->emplace(android::base::Trim(line.substr(0, eq)),
+-                        android::base::Trim(line.substr(eq + 1)));
++      if (!metadata->emplace(android::base::Trim(line.substr(0, eq)),
++                             android::base::Trim(line.substr(eq + 1))).second) {
++        return false;
++      }
+     }
+@@ -157,3 +161,3 @@
+ static bool CheckAbSpecificMetadata(const std::map<std::string, std::string>& metadata,
+-                                    RecoveryUI* ui) {
++                                    RecoveryUI* /* ui */) {
+   // Incremental updates should match the current build.
+@@ -199,4 +203,3 @@
+
+-  if (undeclared_downgrade &&
+-      !(ui->IsTextVisible() && ask_to_continue_downgrade(ui->GetDevice()))) {
++  if (undeclared_downgrade) {
+     return false;
+@@ -312,2 +315,6 @@
+     LOG(ERROR) << "Failed to find " << AB_OTA_PAYLOAD;
++    return false;
++  }
++  if (payload_entry.method != 0 || !payload_entry.uncompressed_length ||
++      payload_properties.find("POWERWASH=1") != std::string::npos) {
+     return false;
+@@ -396,2 +403,8 @@
+
++  if (!has_metadata || !t1d1::FullPackage(metadata) ||
++      !android::base::GetBoolProperty("ro.build.ab_update", false) ||
++      !android::base::GetBoolProperty("ro.virtual_ab.enabled", false)) {
++    LOG(ERROR) << "Expected a full T1D1 Virtual A/B package";
++    return INSTALL_CORRUPT;
++  }
+   const bool package_is_ab = has_metadata && get_value(metadata, "ota-type") == OtaTypeToString(OtaType::AB);
+@@ -643,5 +656,3 @@
+     log_buffer->push_back(android::base::StringPrintf("error: %d", kZipVerificationFailure));
+-    if (!ui->IsTextVisible() || !ask_to_continue_unverified(ui->GetDevice())) {
+-        return INSTALL_CORRUPT;
+-    }
++    return INSTALL_CORRUPT;
+   }

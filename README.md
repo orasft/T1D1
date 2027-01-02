@@ -18,6 +18,8 @@
 
 Для [профиля Google Play](docs/install.md#google-play) доступна [локальная сборка одного ZIP](docs/release.md#google-kit) с тремя образами для ПК. Он не входит в приёмку 1.0. [Системное OTA отключено](docs/ota.md).
 
+Для установки одним ZIP через USB [подготовили исходники Lineage Recovery 21](docs/recovery.md) и конфигурацию T1D1. Образ recovery и ZIP для `adb sideload` ещё не собраны. Архив Google Play предназначен только для установки через ПК по прежней инструкции.
+
 **Безопасность.** На текущем профиле [обязательная проверка клиента ADB выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для диагностики используйте только доверенный USB-хост. [Проверку смены точки Wi-Fi](docs/diagnostics.md#wifi-roaming) выполнили на ПК.
 
 [На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal-ready) Android показывает готовность HAL и статус 0 даже при пустом списке температур. [Оболочка не получила доступ через su](docs/diagnostics.md#mtg-protection). Защита от перегрева пока не подтверждена.
