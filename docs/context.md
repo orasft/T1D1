@@ -10,9 +10,11 @@
 
 ## Что установлено
 
-На стенде [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app.
+Последняя [серия диагностики](diagnostics.md#mtg-apps-jan2) до 15:03 МСК относится к профилю Google. В 15:17 контрольная сверка обнаружила изменение сеанса загрузки или регистрации USB. Серию остановили. Для проверки текущего профиля нужна новая сверка.
 
-На текущей сборке [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. [Без туннеля оба HTTPS-запроса заблокированы](diagnostics.md#vpn-lockdown). Подключение восстановлено, в шторку добавлена плитка AmneziaVPN. [Встроенный Xray](xray.md) проверен на ПК на уровне исходников, на планшете его нет.
+На момент серии на стенде была [Vanilla с минимальным MindTheGapps](diagnostics.md#mtg-live). Android 14, слот A, SELinux Enforcing, русский язык, Wi-Fi и Quickstep. Play Маркет открыт без входа. Установка прошла без очистки. [GmsCore и Play Маркет обновились](diagnostics.md#mtg-return). Активные APK находятся в /data/app.
+
+На этом профиле [открыли AmneziaVPN 5.1.1.10 из Quickstep](diagnostics.md#amnezia-live). HTTPS-запрос прошёл через Xray. [Без туннеля оба HTTPS-запроса заблокированы](diagnostics.md#vpn-lockdown). Подключение восстановлено, в шторку добавлена плитка AmneziaVPN. [Встроенный Xray](xray.md) проверен на ПК на уровне исходников, на планшете его нет.
 
 [За короткий интервал](diagnostics.md#mtg-idle) зафиксировали перезапуск gservices и ошибки поиска провайдера и службы. [В 00:18 повторилась ошибка subscribedfeeds](diagnostics.md#mtg-messages). Падений и ANR трёх пакетов в доступных событиях до 00:26 не нашли. [Проверили подписи 21 APK и права](diagnostics.md#mtg-grants). Android не выдал GmsCore восемь новых привилегий. Разрешение на уведомления выдано Play Маркету, у общего UID GmsCore и GSF оно отсутствует. При питании от USB за 183 с до пробуждения уровень остался на 79%. [Счётчики дисплея, CPU и модема совпали](diagnostics.md#mtg-powerstats) во всех 59 точках. Автономный расход остаётся неизвестным.
 

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-from tools import check_access as access
+from tools import check_access as access, usb_power
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = ('battery', 'cpuinfo', 'power', 'thermalservice', 'bluetooth_manager',
@@ -28,22 +28,25 @@ def collect():
     serial = access.target()
     if os.environ.get('T1D1_ADB', serial) != serial:
         raise access.Refused('Для сбора разрешён только привязанный USB.')
-    boot = access.identify(serial, serial)
+    initial = usb_power.session(serial)
     if access.adb(serial, 'shell', 'getprop', 'ro.hardware') != 'ums9230_1h10':
         raise access.Refused('Не подтверждена аппаратная платформа.')
     base = ROOT / 'review/android'
     base.mkdir(parents=True, exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix='diag-', dir=base))
+    marker = dest / 'INCOMPLETE'
+    marker.touch(exist_ok=False)
     for name, args in COMMANDS.items():
-        if access.identify(serial, serial) != boot:
-            raise access.Refused('Сменилась загрузка во время сбора.')
+        if usb_power.session(serial) != initial:
+            raise access.Refused('Сменилась загрузка или регистрация USB во время сбора.')
         with (dest / name).open('xb') as output:
             result = subprocess.run(['adb', '-s', serial, *args], stdin=subprocess.DEVNULL,
                                     stdout=output, stderr=subprocess.DEVNULL, timeout=45)
         if result.returncode:
             raise access.Refused(f'Не удалось получить {name}.')
-    if access.identify(serial, serial) != boot:
-        raise access.Refused('Сменилась загрузка в конце сбора.')
+    if usb_power.session(serial) != initial:
+        raise access.Refused('Сменилась загрузка или регистрация USB в конце сбора.')
+    marker.unlink()
     return dest
 
 

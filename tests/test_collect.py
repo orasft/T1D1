@@ -16,8 +16,20 @@ class CollectTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, {'T1D1_ADB': 'sampleTablet'}))
         self.enterContext(patch.object(collect.access, 'target', return_value='sampleTablet'))
         self.identity = self.enterContext(patch.object(collect.access, 'identify', return_value='boot'))
-        self.enterContext(patch.object(collect.access, 'adb', return_value='ums9230_1h10'))
+        self.device = self.root / '1-2'
+        self.device.mkdir()
+        (self.device / 'serial').write_text('sampleTablet')
+        (self.device / 'devnum').write_text('12')
+        self.enterContext(patch.object(collect.usb_power, 'USB_DEVICES', self.root))
+        self.enterContext(patch.object(collect.access, 'adb', side_effect=self.adb))
         self.run = self.enterContext(patch.object(subprocess, 'run', side_effect=self.capture))
+
+    def adb(self, serial, *args):
+        self.assertEqual(serial, 'sampleTablet')
+        if args == ('get-devpath',):
+            return 'usb:1-2'
+        self.assertEqual(args, ('shell', 'getprop', 'ro.hardware'))
+        return 'ums9230_1h10'
 
     def capture(self, cmd, **kwargs):
         self.assertEqual(cmd[:3], ['adb', '-s', 'sampleTablet'])
@@ -27,6 +39,7 @@ class CollectTests(unittest.TestCase):
 
     def test_empty_crash_buffer_preserves_history(self):
         dest = collect.collect()
+        self.assertFalse((dest / 'INCOMPLETE').exists())
         self.assertEqual(dest.stat().st_mode & 0o777, 0o700)
         self.assertEqual((dest / 'crash.log').read_bytes(), b'')
         self.assertEqual((dest / 'history.txt').read_bytes(), b'previous crash')
@@ -45,12 +58,38 @@ class CollectTests(unittest.TestCase):
             collect.collect()
         self.assertEqual(self.run.call_count, 1)
 
+    def test_reconnect_during_first_or_last_read(self):
+        for at in (1, len(collect.COMMANDS)):
+            with self.subTest(at=at):
+                self.run.reset_mock()
+                (self.device / 'devnum').write_text('12')
+
+                def reconnect(cmd, **kwargs):
+                    if self.run.call_count == at:
+                        (self.device / 'devnum').write_text('13')
+                    return self.capture(cmd, **kwargs)
+
+                self.run.side_effect = reconnect
+                with self.assertRaises(collect.access.Refused):
+                    collect.collect()
+                self.assertEqual(self.run.call_count, at)
+                for dest in (self.root / 'review/android').glob('diag-*'):
+                    self.assertTrue((dest / 'INCOMPLETE').is_file())
+
+    def test_missing_usb_registration(self):
+        (self.device / 'devnum').unlink()
+        with self.assertRaises(collect.access.Refused):
+            collect.collect()
+        self.run.assert_not_called()
+
     def test_failure_is_not_an_empty_report(self):
         self.run.side_effect = None
         self.run.return_value = subprocess.CompletedProcess([], 1)
         with self.assertRaises(collect.access.Refused):
             collect.collect()
         self.assertEqual(self.run.call_count, 1)
+        dest, = (self.root / 'review/android').glob('diag-*')
+        self.assertTrue((dest / 'INCOMPLETE').is_file())
 
 
 class WakeTests(unittest.TestCase):
