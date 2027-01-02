@@ -26,7 +26,7 @@
 
 ## Состояние на 2 января 2027 года
 
-**[Первая сборка microG снята с использования](docs/diagnostics.md#microg-r2).** После удаления кэша TrebleApp был повреждён файл Stk.odex приложения SIM Toolkit. В [комплекте R2](docs/release.md#microg-kit) исправили работу с общим блоком ext4. На ПК сверили [пакеты, перевод TrebleApp и параметры ядра V1.04](docs/diagnostics.md#microg-build).
+**[Первая сборка microG снята с использования](docs/diagnostics.md#microg-r2).** После удаления кэша TrebleApp был повреждён файл Stk.odex приложения SIM Toolkit. В [комплекте R2](docs/release.md#microg-kit) исправили работу с общим блоком ext4. [Проверили повторную сборку и автономную распаковку R2](docs/diagnostics.md#microg-r2-zip). На ПК сверили [пакеты, перевод TrebleApp и параметры ядра V1.04](docs/diagnostics.md#microg-build).
 
 **На планшете [записана первая сборка microG](docs/diagnostics.md#microg-flash).** После одной очистки и перезапуска USB ADB отклонил неподтверждённый ключ. Обратное чтение и первый запуск ещё не подтверждены. Не повторяйте сброс.
 
