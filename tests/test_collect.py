@@ -51,3 +51,53 @@ class CollectTests(unittest.TestCase):
         with self.assertRaises(collect.access.Refused):
             collect.collect()
         self.assertEqual(self.run.call_count, 1)
+
+
+class WakeTests(unittest.TestCase):
+    sleep = 'Going to sleep due to timeout (uid 1000, screenOffTimeout=60000)...'
+    wake = ('Waking up from Dozing (uid=12345, reason=WAKE_REASON_GESTURE, '
+            'details=com.android.systemui:BOUNCER_DOZING)...')
+
+    @staticmethod
+    def line(time, message, pid=20):
+        return f'{time}  {pid}  30 I PowerManagerService: {message}\n'
+
+    def cycle(self):
+        return [self.line('02-28 23:59:58.000', self.sleep),
+                self.line('02-28 23:59:58.800', 'Dozing...'),
+                self.line('02-29 00:00:03.019', self.wake)]
+
+    def test_timeout_to_wake(self):
+        lines = self.cycle()
+        lines.insert(1, '01-01 01:02:03.456  21  22 I Other: PowerManagerService: Waking up')
+        self.assertEqual(list(collect.bouncer_delays(lines + lines[-1:])), [5019])
+
+    def test_require_complete_ordered_cycle(self):
+        sleep, doze, wake = self.cycle()
+        for lines in ([sleep, wake], [doze, wake], [sleep, doze],
+                      [sleep, doze, wake.replace('20  30', '21  30')],
+                      [sleep, doze, wake.replace('02-29', '02-30')],
+                      [sleep, doze, wake.replace('02-29', '02-27')],
+                      [sleep.replace('timeout', 'power button'), doze, wake],
+                      [sleep, doze, wake.replace('BOUNCER_DOZING', 'other'), wake],
+                      [sleep, doze, wake.replace('WAKE_REASON_GESTURE', 'WAKE_REASON_LIFT')]):
+            with self.subTest(lines=lines):
+                self.assertEqual(list(collect.bouncer_delays(lines)), [])
+
+    def test_report_contains_only_totals(self):
+        with tempfile.TemporaryDirectory() as folder, patch('builtins.print') as output:
+            path = Path(folder) / 'log'
+            path.write_bytes(b'private\xff\n')
+            collect.report_wakes(path)
+            output.assert_not_called()
+            with path.open('a') as log:
+                log.writelines(self.cycle())
+                log.writelines([line.replace('02-29', '03-01').replace('02-28', '02-29')
+                                .replace('03.019', '03.042') for line in self.cycle()])
+            collect.report_wakes(path)
+            output.assert_called_once()
+            summary = output.call_args.args[0]
+            self.assertIn('— 2.', summary)
+            self.assertIn('5019–5042', summary)
+            self.assertNotIn('private', summary)
+            self.assertNotIn('12345', summary)

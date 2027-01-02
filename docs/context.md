@@ -22,6 +22,8 @@
 
 ## Что ограничивает испытания
 
+**Сон на MindTheGapps.** [30 раз после тайм-аута экрана SystemUI запрашивал пробуждение](diagnostics.md#mtg-wake) примерно через пять секунд. Непрерывный сон пока не подтверждён. [После возврата из AmneziaVPN туннель работал](diagnostics.md#mtg-apps-jan2). Ошибка subscribedfeeds повторилась.
+
 **Температуры.** На MindTheGapps [запрос оболочки через su отклонён](diagnostics.md#mtg-protection). [Проверили логику ThermalManagerService и статистику частот CPU](diagnostics.md#mtg-thermal-ready). Готовность HAL и статус 0 возможны без показаний датчиков. [На MindTheGapps при питании от USB](diagnostics.md#mtg-thermal) обычная оболочка не смогла прочитать показания 17 зон и состояния шести устройств охлаждения. На ПК [воспроизвели сбой подсчёта](diagnostics.md#vanilla-thermal-count) в заводском модуле. На Vanilla показание батареи доступно отдельно, температуры CPU и GPU через Android получить не удалось. Не проводить нагрузочные испытания.
 
 **Безопасность ADB.** [Текущая точка отсутствует в списке доверенных точек исходной Vanilla](diagnostics.md#wifi-roaming). Проверку смены точки в сценарии Android выполнили на подменах. [На MindTheGapps после смены загрузки](diagnostics.md#mtg-usb-trust) видны только локальные TCP-слушатели AmneziaVPN. Поле user_keys пусто, доверие к ПК не подтверждено. [Проверили обе версии adbd](diagnostics.md#vanilla-adbd) в исходной Vanilla. На исходной Vanilla и на профиле MindTheGapps ro.adb.secure равно 0. [После смены загрузки](diagnostics.md#vanilla-boot2) USB снова доступен, беспроводная отладка выключена. [Три проверки таблиц TCP](diagnostics.md#vanilla-usb-listen) не выявили слушателей в контексте оболочки. До проверки обязательной аутентификации оставлять сетевой ADB выключенным.

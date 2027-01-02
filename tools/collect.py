@@ -1,4 +1,5 @@
 """Локальная диагностика одного сеанса T1D1 по USB без изменения устройства."""
+from datetime import datetime, timedelta
 import fcntl
 import os
 from pathlib import Path
@@ -46,6 +47,44 @@ def collect():
     return dest
 
 
+def bouncer_delays(lines):
+    """Интервалы от тайм-аута экрана до запроса пробуждения SystemUI в threadtime."""
+    start = dozing = None
+    for line in lines:
+        if ' PowerManagerService: ' not in line:
+            continue
+        fields = line.split(maxsplit=6)
+        if len(fields) != 7 or fields[4:6] != ['I', 'PowerManagerService:']:
+            continue
+        day, clock, pid, _, _, _, message = fields
+        try:
+            # В threadtime нет года. Високосный год сохраняет 29 февраля.
+            now = datetime.strptime(f'2000-{day} {clock}', '%Y-%m-%d %H:%M:%S.%f')
+        except ValueError:
+            start = dozing = None
+            continue
+        if message.startswith('Going to sleep'):
+            start = (now, pid) if message.startswith('Going to sleep due to timeout (') else None
+            dozing = None
+        elif message.startswith('Dozing') and start and start[1] == pid:
+            dozing = now
+        elif message.startswith('Waking up'):
+            if (start and dozing and start[1] == pid and start[0] <= dozing <= now
+                    and message.startswith('Waking up from Dozing (')
+                    and 'reason=WAKE_REASON_GESTURE, details=com.android.systemui:BOUNCER_DOZING)' in message):
+                yield (now - start[0]) // timedelta(milliseconds=1)
+            start = dozing = None
+
+
+def report_wakes(path):
+    with path.open(encoding='utf-8', errors='replace') as log:
+        delays = list(bouncer_delays(log))
+    if delays:
+        print(f'Пробуждения SystemUI после тайм-аута экрана (BOUNCER_DOZING) — {len(delays)}. '
+              f'От тайм-аута до пробуждения {min(delays)}–{max(delays)} мс. '
+              'Проверьте непрерывность сна перед замером расхода.')
+
+
 def main():
     os.umask(0o077)
     try:
@@ -55,6 +94,7 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             dest = collect()
         print('Приватный каталог:', dest.relative_to(ROOT))
+        report_wakes(dest / 'android.log')
         return 0
     except BlockingIOError:
         print('USB занят другим сеансом.', file=sys.stderr)
