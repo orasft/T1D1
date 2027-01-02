@@ -355,6 +355,55 @@ class GoogleKitTests(unittest.TestCase):
                     with self.assertRaises((ValueError, OSError)):
                         self.kit.verify(changed)
 
+@unittest.skipUnless((ROOT / 'AGENTS.md').is_file(),
+                     'Профиль microG доступен в полном репозитории')
+class MicroGKitTests(GoogleKitTests):
+    def setUp(self):
+        super().setUp()
+        from tools import google_kit, microg_kit
+        images = dict(google_kit.IMAGES)
+        components = {}
+        for name in microg_kit.COMPONENTS:
+            path = self.inputs[name] = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            data = name.encode()
+            path.write_bytes(data)
+            components[name] = name, len(data), hashlib.sha256(data).hexdigest()
+        self.enterContext(mock.patch.multiple(microg_kit, IMAGES=images, COMPONENTS=components,
+                                              WALLPAPERS=google_kit.WALLPAPERS))
+        self.kit = microg_kit
+
+    def test_profile_and_reproducibility(self):
+        import json
+
+        self.kit.create(self.root, self.target)
+        repeat = self.target.with_name('again.zip')
+        self.kit.create(self.root, repeat)
+        self.assertEqual(self.target.read_bytes(), repeat.read_bytes())
+        with zipfile.ZipFile(repeat) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertEqual(manifest['profile'], 'microG')
+            self.assertFalse(manifest['ota'])
+            self.assertIn('RELEASE.md', archive.namelist())
+            self.assertIn('INSTALL.md', archive.namelist())
+            self.assertEqual(set(manifest['packages']), {
+                'com.google.android.gms', 'com.android.vending', 'com.topjohnwu.magisk',
+                'me.phh.treble.app'})
+
+    def test_reject_rehashed_google_system(self):
+        # Имитируем архив с пересчитанными манифестом, программой и суммами.
+        name = 'images/system.img'
+        data = b'google'
+        source, size, _ = self.kit.IMAGES[name]
+        self.assertEqual(len(data), size)
+        self.inputs[name].write_bytes(data)
+        with mock.patch.dict(self.kit.IMAGES, {
+                name: (source, size, hashlib.sha256(data).hexdigest())}):
+            self.kit.create(self.root, self.target)
+        with self.assertRaises(ValueError):
+            self.kit.verify(self.target)
+
+
 
 class VanillaTests(unittest.TestCase):
     def setUp(self):
