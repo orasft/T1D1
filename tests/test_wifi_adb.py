@@ -1,9 +1,16 @@
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'review/android/wifi-adb.sh'
+
+
+def connected(name='Тест сети', bssid='02:11:22:33:44:55'):
+    return (f'Wifi is enabled\nWifi is connected to "{name}"\n'
+            f'WifiInfo: SSID: "{name}", BSSID: {bssid}, RSSI: -58')
+
 
 MOCKS = """
 getenforce() { echo "$SELINUX"; }
@@ -21,6 +28,10 @@ getprop() {
 }
 cmd() {
     [ "$*" = "wifi status" ] || exit 2
+    if [ "$CHANGE:$TICK:$ENABLED" = final:1:1 ]; then
+        # The port was read between the two checks of this point.
+        if [ -e "$MARK" ]; then WIFI=$POINT; else : > "$MARK"; fi
+    fi
     printf '%s\\n' "$WIFI"
     return "$WIFI_RC"
 }
@@ -38,7 +49,9 @@ sleep() {
     TICK=$((TICK + 1))
     case "$CHANGE:$TICK" in
         deny:1) ENABLED=0 ;;
-        roam:1) WIFI='Wifi is connected to "other"' ;;
+        roam:1) WIFI=$OTHER ;;
+        point:1) WIFI=$POINT ;;
+        signal:1) WIFI=$SIGNAL ;;
         legacy:1) PERSIST=12345 ;;
         permissive:1) SELINUX=Permissive ;;
         disconnect:1) WIFI='' ;;
@@ -55,7 +68,9 @@ class WifiAdbTests(unittest.TestCase):
     def simulate(self, status, writes, rollback=False, **changes):
         env = dict(BOOT='1', SECURE='1', PHH='1', DEV='1', PORT='34567',
                    SELINUX='Enforcing', TCP='', PERSIST='-1', OLD_PORT='0', WIFI_RC='0',
-                   WIFI='Wifi is enabled\nWifi is connected to "Тест сети"\nWifiInfo: example',
+                   WIFI=connected(), OTHER=connected('other'),
+                   POINT=connected(bssid='02:11:22:33:44:56'),
+                   SIGNAL=connected().replace('-58', '-70'),
                    LATER='', ACCEPT='1', ENABLED='0',
                    TICK='0', CHANGE='', ROLLBACK='0')
         env.update(changes)
@@ -73,7 +88,27 @@ class WifiAdbTests(unittest.TestCase):
         self.simulate(0, 1)
         self.simulate(0, 0, ENABLED='1', OLD_PORT='34567')
         self.simulate(0, 1, OLD_PORT='-1', TCP='0', PERSIST='')
-        self.simulate(0, 1, WIFI='', LATER='Wifi is connected to "test"')
+        self.simulate(0, 1, WIFI='', LATER=connected('test'))
+
+    def test_access_point_change(self):
+        self.simulate(1, 1, rollback=True, CHANGE='point')
+        self.simulate(1, 0, ENABLED='1', CHANGE='point')
+        with tempfile.TemporaryDirectory() as folder:
+            self.simulate(1, 1, rollback=True, CHANGE='final', MARK=str(Path(folder) / 'read'))
+        self.simulate(0, 1, CHANGE='signal')
+        self.simulate(0, 1, WIFI=connected('Гость * [ab]'))
+
+    def test_require_consistent_wifi_info(self):
+        for status in (connected().split('\nWifiInfo')[0], connected() + '\nWifiInfo: invalid',
+                       connected().replace('SSID: "Тест сети"', 'SSID: "other"'),
+                       connected() + ', BSSID: 02:11:22:33:44:56', connected('<unknown ssid>'),
+                       connected('')):
+            with self.subTest(status=status):
+                self.simulate(1, 0, WIFI=status)
+        for point in ('', '02:00:00:00:00:00', '00:00:00:00:00:00', '01:11:22:33:44:55',
+                      '02:11:22:33:44:5z', '02:11:22:33:44:5', '02:11:22:33:44::5'):
+            with self.subTest(point=point):
+                self.simulate(1, 0, WIFI=connected(bssid=point))
 
     def test_closed_by_default(self):
         for key in ('BOOT', 'SECURE', 'PHH', 'DEV', 'WIFI', 'ENABLED'):

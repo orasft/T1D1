@@ -18,7 +18,7 @@
 
 Для [профиля Google Play](docs/install.md#google-play) доступна [локальная сборка одного ZIP](docs/release.md#google-kit) с тремя образами для ПК. Он не входит в приёмку 1.0. [Системное OTA отключено](docs/ota.md).
 
-**Безопасность.** На текущем профиле [обязательная проверка клиента ADB выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для диагностики используйте только доверенный USB-хост.
+**Безопасность.** На текущем профиле [обязательная проверка клиента ADB выключена](docs/diagnostics.md#mtg-usb-trust). Оставьте беспроводную отладку выключенной. Для диагностики используйте только доверенный USB-хост. [Проверку смены точки Wi-Fi](docs/diagnostics.md#wifi-roaming) выполнили на ПК.
 
 [На Vanilla](docs/diagnostics.md#vanilla-usb-listen) при трёх проверках по USB оболочка не видела слушающих TCP-сокетов. [Сбой подсчёта температур](docs/diagnostics.md#vanilla-thermal-count) воспроизвели на ПК в заводских библиотеках. [На MindTheGapps](docs/diagnostics.md#mtg-thermal-ready) Android показывает готовность HAL и статус 0 даже при пустом списке температур. [Оболочка не получила доступ через su](docs/diagnostics.md#mtg-protection). Защита от перегрева пока не подтверждена.
 

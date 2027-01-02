@@ -19,24 +19,44 @@ secure_adb() {
         [ "$(settings get global development_settings_enabled)" = 1 ]
 }
 
-# Keep the SSID in memory. Android checks access point trust separately.
+# Compare the network and access point in memory. Android still decides trust.
 wifi_network() {
     status=$(cmd wifi status) || return 1
     network=
+    info=
     while IFS= read -r line; do
         case "$line" in
             'Wifi is connected to "<unknown ssid>"') return 1 ;;
             'Wifi is connected to "'?*'"')
                 [ -z "$network" ] || return 1
-                network=$line
+                network=${line#'Wifi is connected to '}
                 ;;
             'Wifi is connected to '*) return 1 ;;
+            'WifiInfo:'*)
+                [ -z "$info" ] || return 1
+                info=$line
+                ;;
         esac
     done <<EOF
 $status
 EOF
     [ -n "$network" ] || return 1
-    printf '%s' "$network"
+    prefix="WifiInfo: SSID: $network, BSSID: "
+    case "$info" in
+        *', BSSID: '*', BSSID: '*) return 1 ;;
+        "$prefix"*) rest=${info#"$prefix"} ;;
+        *) return 1 ;;
+    esac
+    point=${rest%%,*}
+    case "$point" in
+        00:00:00:00:00:00|02:00:00:00:00:00|*[!0-9a-fA-F:]*) return 1 ;;
+        ?[02468aAcCeE]:??:??:??:??:??) ;;
+        *) return 1 ;;
+    esac
+    case "$point" in
+        *:*:*:*:*:*:*) return 1 ;;
+    esac
+    printf '%s %s' "$network" "$point"
 }
 
 # Only armed for a request made by this process. Never retry a denial.
@@ -61,6 +81,7 @@ while [ "$remaining" -gt 0 ]; do
         case "$(settings get global adb_wifi_enabled)" in
             0|null)
                 inactive_port service.adb.tls.port || exit 1
+                [ "$(wifi_network)" = "$initial" ] || exit 1
                 trap cancel_request EXIT
                 settings put global adb_wifi_enabled 1
                 ;;
@@ -77,6 +98,7 @@ while [ "$remaining" -gt 0 ]; do
                 ''|0*|*[!0-9]*|??????*) continue ;;
             esac
             if [ "$port" -gt 0 ] && [ "$port" -le 65535 ]; then
+                [ "$(wifi_network)" = "$initial" ] || exit 1
                 trap - EXIT
                 exit 0
             fi
